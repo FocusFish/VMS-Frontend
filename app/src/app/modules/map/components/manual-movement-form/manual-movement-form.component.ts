@@ -1,9 +1,7 @@
 import {
   Component,
-  EventEmitter,
   Input,
   OnInit,
-  Output,
   OnDestroy,
   ViewChild,
   ElementRef,
@@ -25,8 +23,8 @@ import LineString from "ol/geom/LineString";
 import Feature from "ol/Feature";
 import { Circle as CircleStyle, Fill, Style, Icon } from "ol/style";
 import { fromLonLat, transform } from "ol/proj";
-import Event from "ol/events";
 import { Modify } from "ol/interaction";
+import { ModifyEvent } from "ol/interaction/Modify";
 
 import { AssetTypes } from "@data/asset";
 import { createManualMovementFormValidator } from "./form-validator";
@@ -36,13 +34,14 @@ import { errorMessage } from "@app/helpers/validators/error-messages";
 import { deg2rad } from "@app/helpers/helpers";
 import { convertDDMToDD, convertDDToDDM } from "@app/helpers/wgs84-formatter";
 import { formatUnixtime } from "@app/helpers/datetime-formatter";
+import ImageStyle from "ol/style/Image";
 
 @Component({
-    selector: "map-manual-movement-form",
-    templateUrl: "./manual-movement-form.component.html",
-    styleUrls: ["./manual-movement-form.component.scss"],
-    encapsulation: ViewEncapsulation.None,
-    standalone: false
+  selector: "map-manual-movement-form",
+  templateUrl: "./manual-movement-form.component.html",
+  styleUrls: ["./manual-movement-form.component.scss"],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false,
 })
 export class ManualMovementFormComponent implements OnInit, OnDestroy {
   @Input() createManualMovement: (manualMovement: AssetTypes.Movement) => void;
@@ -74,7 +73,6 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
 
     this.vectorSource = new VectorSource();
     this.vectorLayer = new VectorLayer({
-      title: this.layerTitle,
       source: this.vectorSource,
       zIndex: 20,
       renderBuffer: 200,
@@ -99,13 +97,13 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value !== null && value.toString().length >= 2
-        )
+          (value: string) => value !== null && value.toString().length >= 2,
+        ),
       )
       .subscribe((value) => {
         if (value.toString().length > 2) {
           const formControlLat = this.formValidator.get("latitude");
-          formControlLat.setValue(value.toString().substring(0, 2));
+          formControlLat?.setValue(value.toString().substring(0, 2));
         }
         this.latitudeMinuteElement.nativeElement.focus();
       });
@@ -113,8 +111,8 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value === null || value.toString().length >= 2
-        )
+          (value: string) => value === null || value.toString().length >= 2,
+        ),
       )
       .subscribe((value) => {
         if (value === null) {
@@ -122,7 +120,7 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
         } else {
           if (value.toString().length > 2) {
             const formControlLatMin = this.formValidator.get("latitudeMinute");
-            formControlLatMin.setValue(value.toString().substring(0, 2));
+            formControlLatMin?.setValue(value.toString().substring(0, 2));
           }
           this.latitudeDecimalsElement.nativeElement.focus();
         }
@@ -131,8 +129,8 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value === null || value.toString().length === 0
-        )
+          (value: string) => value === null || value.toString().length === 0,
+        ),
       )
       .subscribe(() => this.latitudeMinuteElement.nativeElement.focus());
 
@@ -140,13 +138,13 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value !== null && value.toString().length >= 3
-        )
+          (value: string) => value !== null && value.toString().length >= 3,
+        ),
       )
       .subscribe((value) => {
         if (value.toString().length > 3) {
           const formControlLong = this.formValidator.get("longitude");
-          formControlLong.setValue(value.toString().substring(0, 3));
+          formControlLong?.setValue(value.toString().substring(0, 3));
         }
         this.longitudeMinuteElement.nativeElement.focus();
       });
@@ -154,8 +152,8 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value === null || value.toString().length >= 2
-        )
+          (value: string) => value === null || value.toString().length >= 2,
+        ),
       )
       .subscribe((value) => {
         if (value === null) {
@@ -164,7 +162,7 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
           if (value.toString().length > 2) {
             const formControlLongMin =
               this.formValidator.get("longitudeMinute");
-            formControlLongMin.setValue(value.toString().substring(0, 2));
+            formControlLongMin?.setValue(value.toString().substring(0, 2));
           }
           this.longitudeDecimalsElement.nativeElement.focus();
         }
@@ -173,8 +171,8 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unmount$),
         filter(
-          (value: string) => value === null || value.toString().length === 0
-        )
+          (value: string) => value === null || value.toString().length === 0,
+        ),
       )
       .subscribe(() => this.longitudeMinuteElement.nativeElement.focus());
   }
@@ -207,7 +205,7 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
     const locationDDM = this.extractLocationFromForm();
     const location = convertDDMToDD(
       locationDDM.latitude,
-      locationDDM.longitude
+      locationDDM.longitude,
     );
 
     this.createManualMovement({
@@ -226,14 +224,16 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
           : 0,
     } as AssetTypes.Movement);
     const cachedFeature = this.vectorSource.getFeatureById(this.featureId);
-    this.vectorSource.removeFeature(cachedFeature);
+    if (cachedFeature) {
+      this.vectorSource.removeFeature(cachedFeature);
+    }
 
     this.createNote(
       this.generateNote(
         this.formValidator.value.note,
         locationDDM,
-        this.formValidator.value.timestamp
-      )
+        this.formValidator.value.timestamp,
+      ),
     );
 
     this.autoUpdateDatetime = true;
@@ -254,7 +254,7 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
     }, 100);
   }
 
-  generateNote(note: string, locationDDM, timestamp) {
+  generateNote(note: string, locationDDM: any, timestamp: any) {
     return (
       "<i>Manual Position: " +
       locationDDM.latitude +
@@ -280,10 +280,10 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       const locationDDM = this.extractLocationFromForm();
       const location = convertDDMToDD(
         locationDDM.latitude,
-        locationDDM.longitude
+        locationDDM.longitude,
       );
       const position = new Point(
-        fromLonLat([location.longitude, location.latitude])
+        fromLonLat([location.longitude, location.latitude]),
       );
       const heading =
         this.formValidator.value.heading > ""
@@ -320,18 +320,26 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
 
         const modify = new Modify({ source: this.vectorSource });
 
-        modify.on("modifyend", (evt: Event) => {
-          const newCoords = transform(
-            evt.mapBrowserEvent.coordinate,
-            "EPSG:3857",
-            "EPSG:4326"
-          );
-          this.setFormLocation(newCoords[1], newCoords[0]);
+        modify.on("modifyend", (evt: ModifyEvent) => {
+          if (evt.mapBrowserEvent) {
+            const newCoords = transform(
+              evt.mapBrowserEvent.coordinate,
+              "EPSG:3857",
+              "EPSG:4326",
+            );
+            this.setFormLocation(newCoords[1], newCoords[0]);
+          }
         });
         this.map.addInteraction(modify);
       } else {
         cachedFeature.setGeometry(position);
-        cachedFeature.getStyle()[0].getImage().setRotation(heading);
+        const style = cachedFeature.getStyle();
+        if (style instanceof Style) {
+          const image = style.getImage();
+          if (image instanceof ImageStyle) {
+            image.setRotation(heading);
+          }
+        }
       }
       const coordinates = [fromLonLat([location.longitude, location.latitude])];
       if (this.lastPosition) {
@@ -339,16 +347,14 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
           fromLonLat([
             this.lastPosition.location.longitude,
             this.lastPosition.location.latitude,
-          ])
+          ]),
         );
       }
-      this.map
-        .getView()
-        .fit(new LineString(coordinates), {
-          minResolution: 15,
-          padding: [50, 400, 50, 400],
-          duration: 1000,
-        });
+      this.map.getView().fit(new LineString(coordinates), {
+        minResolution: 15,
+        padding: [50, 400, 50, 400],
+        duration: 1000,
+      });
     } else if (cachedFeature !== null) {
       this.vectorSource.removeFeature(cachedFeature);
     }
@@ -446,9 +452,9 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
 
   getErrors(path: string[]) {
     const field = this.formValidator.get(path);
-    if (!field.untouched) {
-      const errors = this.formValidator.get(path).errors;
-      return errors === null
+    if (!field?.untouched) {
+      const errors = this.formValidator.get(path)?.errors;
+      return !errors
         ? []
         : Object.entries(errors).map((error) => ({
             errorType: error[0],
@@ -463,12 +469,14 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
   }
 
   getErrorMessages(path: string[]): string[] {
-    return this.getErrors(path).map((error) => this.errorMessage(error));
+    return this.getErrors(path)
+      .map((error) => this.errorMessage(error))
+      .filter((error) => error !== null);
   }
 
   updateTimestamp(dateTime: moment.Moment) {
     const formControl = this.formValidator.get("timestamp");
-    formControl.setValue(dateTime);
+    formControl?.setValue(dateTime);
   }
 
   openSaveDialog(): void {
@@ -479,7 +487,7 @@ export class ManualMovementFormComponent implements OnInit, OnDestroy {
       data: {
         location,
         timestamp: formatUnixtime(
-          Math.floor(this.formValidator.value.timestamp.format("x"))
+          Math.floor(this.formValidator.value.timestamp.format("x")),
         ),
         userTimezone: this.userTimezone,
       },

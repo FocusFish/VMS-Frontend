@@ -1,11 +1,11 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { IncidentTypes } from '@data/incident';
+import { Component, Input, OnChanges } from "@angular/core";
+import { IncidentTypes } from "@data/incident";
 
 @Component({
-    selector: 'map-incidents-asset-not-sending',
-    templateUrl: './incidents-asset-not-sending.component.html',
-    styleUrls: ['./incidents-asset-not-sending.component.scss'],
-    standalone: false
+  selector: "map-incidents-asset-not-sending",
+  templateUrl: "./incidents-asset-not-sending.component.html",
+  styleUrls: ["./incidents-asset-not-sending.component.scss"],
+  standalone: false,
 })
 export class IncidentsAssetNotSendingComponent implements OnChanges {
   @Input() incidents: IncidentTypes.IncidentsCollectionByResolution;
@@ -17,14 +17,16 @@ export class IncidentsAssetNotSendingComponent implements OnChanges {
   @Input() userTimezone: string;
 
   public resolved = false;
-  public incidentsWithAttemptedContact: ReadonlyArray<IncidentTypes.Incident> = [];
+  public incidentsWithAttemptedContact: ReadonlyArray<IncidentTypes.Incident> =
+    [];
   public unmanagedIncidents: ReadonlyArray<IncidentTypes.Incident> = [];
   public nrOfIncidentsSortedByUrgency = {
     high: 0,
-    medium: 0
+    medium: 0,
   };
 
   public incidentTypeUrgencry = {
+    [IncidentTypes.IncidentRisk.none]: 0,
     [IncidentTypes.IncidentRisk.low]: 1,
     [IncidentTypes.IncidentRisk.medium]: 2,
     [IncidentTypes.IncidentRisk.high]: 3,
@@ -32,48 +34,76 @@ export class IncidentsAssetNotSendingComponent implements OnChanges {
 
   public trackByIncidents = (index: number, item: IncidentTypes.Incident) => {
     return item.id;
-  }
+  };
 
   public switchShowResolved = () => {
     this.resolved = !this.resolved;
     this.showResolvedOnMap(this.resolved);
-  }
+  };
 
   ngOnChanges() {
     this.incidentsWithAttemptedContact = [];
     this.unmanagedIncidents = [];
-    this.incidents.unresolvedIncidents.map((incident: IncidentTypes.Incident) => {
-      if(incident.status === IncidentTypes.AssetNotSendingStatuses.ATTEMPTED_CONTACT) {
-        this.incidentsWithAttemptedContact = [ ...this.incidentsWithAttemptedContact, incident ];
-      } else {
-        this.unmanagedIncidents = [ ...this.unmanagedIncidents, incident ];
-      }
-    });
-    this.incidentsWithAttemptedContact = [ ...this.incidentsWithAttemptedContact ].sort(this.incidentSortFunction);
-    this.unmanagedIncidents = [ ...this.unmanagedIncidents ].sort(this.incidentSortFunction);
+    this.incidents.unresolvedIncidents.map(
+      (incident: IncidentTypes.Incident) => {
+        if (
+          incident.status ===
+          IncidentTypes.AssetNotSendingStatuses.ATTEMPTED_CONTACT
+        ) {
+          this.incidentsWithAttemptedContact = [
+            ...this.incidentsWithAttemptedContact,
+            incident,
+          ];
+        } else {
+          this.unmanagedIncidents = [...this.unmanagedIncidents, incident];
+        }
+      },
+    );
+    this.incidentsWithAttemptedContact = [
+      ...this.incidentsWithAttemptedContact,
+    ].sort(this.incidentSortFunction);
+    this.unmanagedIncidents = [...this.unmanagedIncidents].sort(
+      this.incidentSortFunction,
+    );
 
-    this.nrOfIncidentsSortedByUrgency = this.incidents.unresolvedIncidents.reduce((acc, incident) => {
-      if(incident.risk === IncidentTypes.IncidentRisk.high) {
-        acc.high++;
-      } else if(incident.risk === IncidentTypes.IncidentRisk.medium) {
-        acc.medium++;
-      }
+    this.nrOfIncidentsSortedByUrgency =
+      this.incidents.unresolvedIncidents.reduce(
+        (acc, incident) => {
+          if (incident.risk === IncidentTypes.IncidentRisk.high) {
+            acc.high++;
+          } else if (incident.risk === IncidentTypes.IncidentRisk.medium) {
+            acc.medium++;
+          }
 
-      return acc;
-    }, { high: 0, medium: 0 });
+          return acc;
+        },
+        { high: 0, medium: 0 },
+      );
   }
 
-  private readonly incidentSortFunction = (a: IncidentTypes.Incident, b: IncidentTypes.Incident) => {
-    if(this.incidentTypeUrgencry[a.risk] > this.incidentTypeUrgencry[b.risk]) {
+  private readonly incidentSortFunction = (
+    a: IncidentTypes.Incident,
+    b: IncidentTypes.Incident,
+  ) => {
+    if (!a.risk || !b.risk) {
+      return a.createDate - b.createDate;
+    }
+
+    if (this.incidentTypeUrgencry[a.risk] > this.incidentTypeUrgencry[b.risk]) {
       return -1;
-    } else if(this.incidentTypeUrgencry[a.risk] < this.incidentTypeUrgencry[b.risk]) {
+    } else if (
+      this.incidentTypeUrgencry[a.risk] < this.incidentTypeUrgencry[b.risk]
+    ) {
       return 1;
     } else {
       return a.createDate - b.createDate;
     }
-  }
+  };
 
   incidentIsSelected(incident: IncidentTypes.Incident) {
-    return typeof this.selectedIncident !== 'undefined' && this.selectedIncident.id === incident.id;
+    return (
+      typeof this.selectedIncident !== "undefined" &&
+      this.selectedIncident.id === incident.id
+    );
   }
 }

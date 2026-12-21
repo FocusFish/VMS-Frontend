@@ -11,6 +11,7 @@ import getContryISO2 from "country-iso-3-to-2";
 // @ts-ignore
 import moment from "moment-timezone";
 import { ActivityTypes } from "@data/activity";
+import { OceanRegionTranslationKeys } from "@data/asset/asset.types";
 
 @Component({
   selector: "map-asset-panel-show",
@@ -114,7 +115,7 @@ export class AssetPanelShowComponent {
     return formattedPosition.latitude + " " + formattedPosition.longitude;
   }
 
-  translateOceanRegion(sourceSatelliteId: string) {
+  translateOceanRegion(sourceSatelliteId: OceanRegionTranslationKeys) {
     return (
       AssetTypes.OceanRegionTranslation[sourceSatelliteId] || sourceSatelliteId
     );

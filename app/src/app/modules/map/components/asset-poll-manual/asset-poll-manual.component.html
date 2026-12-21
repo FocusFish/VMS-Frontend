@@ -1,78 +1,90 @@
-<div class="poll {{index % 2 === 0 ? 'even' : 'odd'}}">
-  <div class="core-data">
-    <div class="poll-block">
-      <span class="label" i18n>Timestamp</span>
-      <span class="value">{{formattedPoll.formattedTimestamp}}</span>
-    </div>
-    <div class="poll-block">
-      <span class="label" i18n>Status</span>
-      <span class="value status {{formattedPoll.formattedHistory[0].status}}">{{formattedPoll.formattedHistory[0].formattedStatus}}</span>
-    </div>
-    @if (isPollFailedOrTimedOut(formattedPoll)) {
-      <div class="poll-block ref-message">
-        {{formattedPoll.pollStatus.refMessage}}
+@if (index) {
+  <div class="poll {{ index % 2 === 0 ? 'even' : 'odd' }}">
+    <div class="core-data">
+      <div class="poll-block">
+        <span class="label" i18n>Timestamp</span>
+        <span class="value">{{ formattedPoll.formattedTimestamp }}</span>
       </div>
+      <div class="poll-block">
+        <span class="label" i18n>Status</span>
+        <span
+          class="value status {{ formattedPoll?.formattedHistory![0]!.status }}"
+          >{{ formattedPoll?.formattedHistory![0]!.formattedStatus }}</span
+        >
+      </div>
+      @if (isPollFailedOrTimedOut(formattedPoll)) {
+        <div class="poll-block ref-message">
+          {{ formattedPoll.pollStatus?.refMessage }}
+        </div>
+      }
+      <div class="poll-block ocean-region">
+        <span class="label" i18n>Ocean region</span>
+        <span class="value">{{ formattedPoll.oceanRegions.join(", ") }}</span>
+      </div>
+      @if (isPollSuccessful(formattedPoll)) {
+        <div class="poll-block">
+          <span class="label" i18n>Status code</span>
+          <span class="value">{{ formattedPoll.movement?.status }}</span>
+        </div>
+        <div class="poll-block">
+          <span class="label" i18n>Position</span>
+          <span class="value"
+            >{{ formattedPoll.formattedPosition?.latitude }},
+            {{ formattedPoll.formattedPosition?.longitude }}</span
+          >
+        </div>
+      }
+    </div>
+    @if (!expanded) {
+      <button type="button" mat-button (click)="expanded = true" i18n>
+        Show more
+      </button>
     }
-    <div class="poll-block ocean-region">
-      <span class="label" i18n>Ocean region</span>
-      <span class="value">{{formattedPoll.oceanRegions.join(', ')}}</span>
-    </div>
-    @if (isPollSuccessful(formattedPoll)) {
-      <div class="poll-block">
-        <span class="label" i18n>Status code</span>
-        <span class="value">{{formattedPoll.movement.status}}</span>
+    @if (expanded) {
+      <div class="expanded-information">
+        <div class="poll-block history">
+          <span class="label" i18n>History</span>
+          <table class="value">
+            <tbody>
+              @for (
+                statusRow of formattedPoll.formattedHistory;
+                track statusRow
+              ) {
+                <tr>
+                  <td>{{ statusRow.formattedDate }}</td>
+                  <td>{{ statusRow.formattedTime }}</td>
+                  <td class="status {{ statusRow.status }}">
+                    {{ statusRow.formattedStatus }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="poll-block">
+          <span class="label" i18n>Poll type</span>
+          <span class="value">{{ formattedPoll.pollInfo.pollTypeEnum }}</span>
+        </div>
+        <div class="poll-block">
+          <span class="label" i18n>Transponder</span>
+          <span class="value">{{ formattedPoll.transponder }}</span>
+        </div>
+        <div class="poll-block">
+          <span class="label" i18n>Identifier</span>
+          <span class="value">{{ formattedPoll.pollStatus?.identifier }}</span>
+        </div>
+        <div class="poll-block">
+          <span class="label" i18n>User</span>
+          <span class="value">{{ formattedPoll.pollInfo.creator }}</span>
+        </div>
+        <div class="poll-block comment">
+          <span class="label" i18n>Comment</span>
+          <span class="value">{{ formattedPoll.pollInfo.comment }}</span>
+        </div>
       </div>
-      <div class="poll-block">
-        <span class="label" i18n>Position</span>
-        <span class="value">{{formattedPoll.formattedPosition.latitude}}, {{formattedPoll.formattedPosition.longitude}}</span>
-      </div>
+      <button type="button" mat-button (click)="expanded = false" i18n>
+        Show less
+      </button>
     }
   </div>
-  @if (!expanded) {
-    <button
-      type="button"
-      mat-button
-      (click)="expanded = true"
-      i18n
-    >Show more</button>
-  }
-  @if (expanded) {
-    <div class="expanded-information">
-      <div class="poll-block history">
-        <span class="label" i18n>History</span>
-        <table class="value">
-          <tbody>
-            @for (statusRow of formattedPoll.formattedHistory; track statusRow) {
-              <tr>
-                <td>{{statusRow.formattedDate}}</td>
-                <td>{{statusRow.formattedTime}}</td>
-                <td class="status {{statusRow.status}}">{{statusRow.formattedStatus}}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      <div class="poll-block">
-        <span class="label" i18n>Poll type</span>
-        <span class="value">{{formattedPoll.pollInfo.pollTypeEnum}}</span>
-      </div>
-      <div class="poll-block">
-        <span class="label" i18n>Transponder</span>
-        <span class="value">{{formattedPoll.transponder}}</span>
-      </div>
-      <div class="poll-block">
-        <span class="label" i18n>Identifier</span>
-        <span class="value">{{formattedPoll.pollStatus.identifier}}</span>
-      </div>
-      <div class="poll-block">
-        <span class="label" i18n>User</span>
-        <span class="value">{{formattedPoll.pollInfo.creator}}</span>
-      </div>
-      <div class="poll-block comment">
-        <span class="label" i18n>Comment</span>
-        <span class="value">{{formattedPoll.pollInfo.comment}}</span>
-      </div>
-    </div>
-    <button type="button" mat-button (click)="expanded = false" i18n>Show less</button>
-  }
-</div>
+}

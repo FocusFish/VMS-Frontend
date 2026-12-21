@@ -1,57 +1,99 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges } from "@angular/core";
 
-import { AssetTypes } from '@data/asset';
-import { IncidentTypes } from '@data/incident';
+import { AssetTypes } from "@data/asset";
+import { IncidentTypes } from "@data/incident";
 
 @Component({
-    selector: 'map-statistics',
-    templateUrl: './map-statistics.component.html',
-    styleUrls: ['./map-statistics.component.scss'],
-    standalone: false
+  selector: "map-statistics",
+  templateUrl: "./map-statistics.component.html",
+  styleUrls: ["./map-statistics.component.scss"],
+  standalone: false,
 })
 export class MapStatisticsComponent implements OnChanges {
   @Input() mapStatistics: AssetTypes.MapStatistics;
-  @Input() setAssetFilter: (filterQuery: Array<AssetTypes.AssetFilterQuery>) => void;
+  @Input() setAssetFilter: (
+    filterQuery: Array<AssetTypes.AssetFilterQuery>,
+  ) => void;
   @Input() setActiveLeftPanel: (activeLeftPanel: ReadonlyArray<string>) => void;
-  @Input() setActiveRightPanel: (activeRightPanel: ReadonlyArray<string>) => void;
+  @Input() setActiveRightPanel: (
+    activeRightPanel: ReadonlyArray<string>,
+  ) => void;
 
-  public incidentTypeStatistics: ReadonlyArray<{ type: string, amount: number }>;
+  public incidentTypeStatistics: ReadonlyArray<{
+    type: string;
+    amount: number;
+  }>;
 
   private readonly vmsFilter = [
-    { type: 'mobileTerminals', values: [true], inverse: false, valueType: AssetTypes.AssetFilterValueTypes.BOOLEAN },
-    { type: 'vesselType', values: ['Fishing'], inverse: false, valueType: AssetTypes.AssetFilterValueTypes.STRING },
-    { type: 'flagStateCode', values: ['SWE'], inverse: false, valueType: AssetTypes.AssetFilterValueTypes.STRING },
+    {
+      type: "mobileTerminals",
+      values: [true],
+      inverse: false,
+      valueType: AssetTypes.AssetFilterValueTypes.BOOLEAN,
+    },
+    {
+      type: "vesselType",
+      values: ["Fishing"],
+      inverse: false,
+      valueType: AssetTypes.AssetFilterValueTypes.STRING,
+    },
+    {
+      type: "flagStateCode",
+      values: ["SWE"],
+      inverse: false,
+      valueType: AssetTypes.AssetFilterValueTypes.STRING,
+    },
   ];
 
   ngOnChanges() {
-    this.incidentTypeStatistics = Object.entries(this.mapStatistics.incidentInfo).map(
-      ([type, amount]) => ({ type, amount })
-    );
+    this.incidentTypeStatistics = Object.entries(
+      this.mapStatistics.incidentInfo,
+    ).map(([type, amount]) => ({ type, amount }));
   }
 
-  getIncidentTypeName(type: string) {
-    return IncidentTypes.IncidentTypesTranslations[IncidentTypes.IncidentTypes[type]];
+  getIncidentTypeName(
+    type:
+      | "assetNotSending"
+      | "seasonalFishing"
+      | "ownershipTransfer"
+      | "parked"
+      | "manualPositionMode",
+  ) {
+    const translationKey = IncidentTypes.IncidentTypes[type];
+    return IncidentTypes.IncidentTypesTranslations[translationKey];
   }
 
-  trackByIncident(index: number, item: { type: string, amount: number }) {
+  trackByIncident(index: number, item: { type: string; amount: number }) {
     return item.type;
   }
 
   filterSendingVms() {
-    this.setActiveLeftPanel(['filters']);
-    this.setAssetFilter([ ...this.vmsFilter ]);
+    this.setActiveLeftPanel(["filters"]);
+    this.setAssetFilter([...this.vmsFilter]);
   }
 
   filterValidLicence(valid: boolean) {
-    this.setActiveLeftPanel(['filters']);
+    this.setActiveLeftPanel(["filters"]);
     this.setAssetFilter([
       ...this.vmsFilter,
-      { type: 'hasLicence', values: [ valid ], inverse: false, valueType: AssetTypes.AssetFilterValueTypes.BOOLEAN },
+      {
+        type: "hasLicence",
+        values: [valid],
+        inverse: false,
+        valueType: AssetTypes.AssetFilterValueTypes.BOOLEAN,
+      },
     ]);
-    this.setActiveLeftPanel(['filters']);
+    this.setActiveLeftPanel(["filters"]);
   }
 
-  setActiveLeftPanelByWorkflowType(type: string) {
-    this.setActiveLeftPanel(['workflows', IncidentTypes.IncidentTypes[type]]);
+  setActiveLeftPanelByWorkflowType(
+    type:
+      | "assetNotSending"
+      | "seasonalFishing"
+      | "ownershipTransfer"
+      | "parked"
+      | "manualPositionMode",
+  ) {
+    this.setActiveLeftPanel(["workflows", IncidentTypes.IncidentTypes[type]]);
   }
 }

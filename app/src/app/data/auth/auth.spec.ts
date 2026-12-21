@@ -1,10 +1,11 @@
+import { Action } from "@ngrx/store";
 import { AuthReducer, AuthActions } from ".";
 
 describe("AuthReducer", () => {
   describe("undefined action", () => {
     it("should return the default state", () => {
       const { initialState } = AuthReducer;
-      const action = { type: undefined, payload: undefined };
+      const action: Action<string> = { type: "" };
       const state = AuthReducer.authReducer(undefined, action);
 
       expect(state).toBe(initialState);
@@ -34,10 +35,10 @@ describe("AuthReducer", () => {
     it("should return a acceptable user object.", () => {
       const state = AuthReducer.authReducer(
         undefined,
-        AuthActions.loginSuccess({ jwtToken: authState.jwtToken.raw })
+        AuthActions.loginSuccess({ jwtToken: authState.jwtToken.raw }),
       );
 
-      expect(state.user.jwtToken.raw).toEqual(authState.jwtToken.raw);
+      expect(state?.user?.jwtToken.raw).toEqual(authState.jwtToken.raw);
     });
   });
 
@@ -46,7 +47,7 @@ describe("AuthReducer", () => {
       const { initialState } = AuthReducer;
       const state = AuthReducer.authReducer(
         undefined,
-        AuthActions.loginFailed({ error: "failed" })
+        AuthActions.loginFailed({ error: "failed" }),
       );
 
       expect(state).toEqual(initialState);

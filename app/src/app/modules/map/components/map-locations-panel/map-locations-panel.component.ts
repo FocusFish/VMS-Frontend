@@ -1,23 +1,26 @@
-import { Component, Input, HostListener, OnChanges } from '@angular/core';
-import { MapSettingsTypes } from '@data/map-settings';
-import { Position } from '@data/generic.types';
+import { Component, Input, HostListener, OnChanges } from "@angular/core";
+import { MapSettingsTypes } from "@data/map-settings";
+import { Position } from "@data/generic.types";
 
-import Map from 'ol/Map';
+import Map from "ol/Map";
 
 @Component({
-    selector: 'map-locations-panel',
-    templateUrl: './map-locations-panel.component.html',
-    styleUrls: ['./map-locations-panel.component.scss'],
-    standalone: false
+  selector: "map-locations-panel",
+  templateUrl: "./map-locations-panel.component.html",
+  styleUrls: ["./map-locations-panel.component.scss"],
+  standalone: false,
 })
 export class MapLocationsPanelComponent implements OnChanges {
   @Input() mapLocations: ReadonlyArray<MapSettingsTypes.MapLocation>;
   @Input() centerMapOnPosition: (position: Position, center: number) => void;
-  @Input() saveMapLocation: (key: number, mapLocation: MapSettingsTypes.MapLocation, save?: boolean) => void;
+  @Input() saveMapLocation: (
+    key: number,
+    mapLocation: MapSettingsTypes.MapLocation,
+    save?: boolean,
+  ) => void;
   @Input() deleteMapLocation: (key: number) => void;
 
-
-  public locationKeys = [];
+  public locationKeys: string[] = [];
   public editName: { [key: string]: boolean } = {};
   public locationNames: { [key: string]: string } = {};
 
@@ -26,11 +29,15 @@ export class MapLocationsPanelComponent implements OnChanges {
   }
 
   toggleEditName(locationKey: number) {
-    if(this.editName[locationKey] === true) {
-      this.saveMapLocation(locationKey, {
-        ...this.mapLocations[locationKey],
-        name: this.locationNames[locationKey]
-      }, true);
+    if (this.editName[locationKey] === true) {
+      this.saveMapLocation(
+        locationKey,
+        {
+          ...this.mapLocations[locationKey],
+          name: this.locationNames[locationKey],
+        },
+        true,
+      );
     } else {
       this.locationNames[locationKey] = this.mapLocations[locationKey].name;
     }
@@ -41,9 +48,12 @@ export class MapLocationsPanelComponent implements OnChanges {
     this.deleteMapLocation(parseInt(locationKey, 10));
   }
 
-  setLocation(key) {
-    if (typeof this.mapLocations[key] !== 'undefined') {
-      this.centerMapOnPosition(this.mapLocations[key].center, this.mapLocations[key].zoom);
+  setLocation(key: any) {
+    if (typeof this.mapLocations[key] !== "undefined") {
+      this.centerMapOnPosition(
+        this.mapLocations[key].center,
+        this.mapLocations[key].zoom,
+      );
     }
   }
 }

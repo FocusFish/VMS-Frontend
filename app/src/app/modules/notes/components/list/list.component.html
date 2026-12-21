@@ -1,7 +1,11 @@
 <div class="search-wrapper">
   <mat-form-field>
     <mat-label>Search for notes</mat-label>
-    <input matInput [(ngModel)]="searchString" (ngModelChange)="searchNotes($event)">
+    <input
+      matInput
+      [(ngModel)]="searchString"
+      (ngModelChange)="searchNotes($event)"
+    />
   </mat-form-field>
 </div>
 <div class="notes">
@@ -9,8 +13,11 @@
     <div class="note">
       <div class="left-column">
         <div>
-          <span class="user">{{note.createdBy}}</span>
-          <span class="date">{{note.createdOnFormatted}} <span class="timezone">({{userTimezone}})</span></span>
+          <span class="user">{{ note.createdBy }}</span>
+          <span class="date"
+            >{{ note.createdOnFormatted }}
+            <span class="timezone">({{ userTimezone }})</span></span
+          >
         </div>
         @if (!notesInEditMode.includes(note.id)) {
           <div class="note-text" [innerHtml]="note.note"></div>
@@ -32,8 +39,17 @@
           </a>
           <mat-menu #menu="matMenu" class="notes-list--menu">
             @if (note.createdBy === username) {
-              <button mat-menu-item (click)="editNote(note.id)" i18n>Edit note</button>
-              <button mat-menu-item (click)="openDeleteDialog(note)" class="notes-list--menu-delete-button" i18n>Delete note</button>
+              <button mat-menu-item (click)="editNote(note.id)" i18n>
+                Edit note
+              </button>
+              <button
+                mat-menu-item
+                (click)="openDeleteDialog(note)"
+                class="notes-list--menu-delete-button"
+                i18n
+              >
+                Delete note
+              </button>
               <!--
               <button mat-menu-item disabled="disabled" i18n>Add file</button>
               <button mat-menu-item disabled="disabled" i18n>Print note</button>

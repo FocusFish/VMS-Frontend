@@ -9,17 +9,17 @@ import { MapSavedFiltersTypes } from "@data/map-saved-filters";
 import { UntypedFormControl, Validators } from "@angular/forms";
 
 @Component({
-    selector: "map-add-to-asset-group-dialog",
-    templateUrl: "./add-to-asset-group-dialog.component.html",
-    styleUrls: ["./add-to-asset-group-dialog.component.scss"],
-    encapsulation: ViewEncapsulation.None,
-    standalone: false
+  selector: "map-add-to-asset-group-dialog",
+  templateUrl: "./add-to-asset-group-dialog.component.html",
+  styleUrls: ["./add-to-asset-group-dialog.component.scss"],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false,
 })
 export class AddToAssetGroupDialogComponent {
   public createNew = false;
   public newGroupNameDecided = false;
   public newGroupName = new UntypedFormControl("", Validators.required);
-  public selectedGroup: string;
+  public selectedGroup: string | null;
 
   private readonly assetGroupFilters: Readonly<{
     [id: string]: MapSavedFiltersTypes.SavedFilter;
@@ -31,13 +31,13 @@ export class AddToAssetGroupDialogComponent {
     public data: {
       selectedAssets: ReadonlyArray<AssetTypes.AssetData>;
       assetGroupFilters: ReadonlyArray<MapSavedFiltersTypes.SavedFilter>;
-    }
+    },
   ) {
     this.assetGroupFilters = this.data.assetGroupFilters.reduce(
-      (acc, assetGroupFilter) => {
-        return { ...acc, [assetGroupFilter.id]: assetGroupFilter };
+      (acc: any, assetGroupFilter) => {
+        return { ...acc, [assetGroupFilter.id!]: assetGroupFilter };
       },
-      {}
+      {},
     );
   }
 
@@ -67,6 +67,7 @@ export class AddToAssetGroupDialogComponent {
         ],
       };
     } else if (
+      this.selectedGroup &&
       typeof this.assetGroupFilters[this.selectedGroup] !== "undefined"
     ) {
       return {
@@ -84,7 +85,7 @@ export class AddToAssetGroupDialogComponent {
                 ],
               };
             }
-          }
+          },
         ),
       };
     }

@@ -9,16 +9,19 @@ import { MapSavedFiltersTypes } from "@data/map-saved-filters";
 import { UntypedFormControl, Validators } from "@angular/forms";
 
 @Component({
-    selector: "map-edit-asset-group-dialog",
-    templateUrl: "./edit-asset-group-dialog.component.html",
-    styleUrls: ["./edit-asset-group-dialog.component.scss"],
-    encapsulation: ViewEncapsulation.None,
-    standalone: false
+  selector: "map-edit-asset-group-dialog",
+  templateUrl: "./edit-asset-group-dialog.component.html",
+  styleUrls: ["./edit-asset-group-dialog.component.scss"],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false,
 })
 export class EditAssetGroupDialogComponent {
-  public assetGroupFilterQuery: Readonly<MapSavedFiltersTypes.AssetFilterQuery>;
+  public assetGroupFilterQuery?: Readonly<MapSavedFiltersTypes.AssetFilterQuery>;
   public filterName: UntypedFormControl;
-  public miniAssets: ReadonlyArray<{ assetName: string; assetId: string }>;
+  public miniAssets?: ReadonlyArray<{
+    assetName: string | null;
+    assetId: string;
+  }>;
   public assetsToRemove: ReadonlyArray<string> = [];
 
   constructor(
@@ -27,18 +30,18 @@ export class EditAssetGroupDialogComponent {
     public data: {
       assetGroupFilter: Readonly<MapSavedFiltersTypes.SavedFilter>;
       assets: Readonly<{ readonly [assetId: string]: AssetTypes.Asset }>;
-    }
+    },
   ) {
     this.assetGroupFilterQuery = data.assetGroupFilter.filter.find(
-      (filterQuery) => filterQuery.type === "GUID"
+      (filterQuery) => filterQuery.type === "GUID",
     );
-    this.miniAssets = this.assetGroupFilterQuery.values.map((assetId) => ({
+    this.miniAssets = this.assetGroupFilterQuery?.values.map((assetId) => ({
       assetId,
       assetName: data.assets[assetId] ? data.assets[assetId].name : null,
     }));
     this.filterName = new UntypedFormControl(
       data.assetGroupFilter.name,
-      Validators.required
+      Validators.required,
     );
   }
 
@@ -57,12 +60,12 @@ export class EditAssetGroupDialogComponent {
   }
 
   result() {
-    const ids = this.assetGroupFilterQuery.values.filter(
-      (assetId) => !this.assetsToRemove.includes(assetId)
+    const ids = this.assetGroupFilterQuery?.values.filter(
+      (assetId) => !this.assetsToRemove.includes(assetId),
     );
     if (
       this.filterName.value !== this.data.assetGroupFilter.name ||
-      this.assetGroupFilterQuery.values.length !== ids.length
+      this.assetGroupFilterQuery?.values.length !== ids?.length
     ) {
       return {
         ...this.data.assetGroupFilter,

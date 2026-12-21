@@ -1,30 +1,36 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Subscription, Subject } from 'rxjs';
-import { take, takeUntil, filter } from 'rxjs/operators';
-import { UntypedFormControl, Validators } from '@angular/forms';
-import { Sort } from '@angular/material/sort';
+import { Component, OnInit, OnDestroy, ViewChild } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { Subscription, Subject } from "rxjs";
+import { take, takeUntil, filter } from "rxjs/operators";
+import { UntypedFormControl, ValidatorFn, Validators } from "@angular/forms";
+import { Sort } from "@angular/material/sort";
 
-import { State } from '@app/app-reducer';
-import { compareTableSortString, compareTableSortNumber } from '@app/helpers/helpers';
+import { State } from "@app/app-reducer";
+import {
+  compareTableSortString,
+  compareTableSortNumber,
+} from "@app/helpers/helpers";
 
-import { AssetActions, AssetTypes, AssetSelectors } from '@data/asset';
-import { MobileTerminalTypes, MobileTerminalActions, MobileTerminalSelectors } from '@data/mobile-terminal';
-import { RouterTypes, RouterSelectors } from '@data/router';
+import { AssetActions, AssetTypes, AssetSelectors } from "@data/asset";
+import {
+  MobileTerminalTypes,
+  MobileTerminalActions,
+  MobileTerminalSelectors,
+} from "@data/mobile-terminal";
+import { RouterTypes, RouterSelectors } from "@data/router";
 
 @Component({
-    selector: 'mobile-terminal-attach-page',
-    templateUrl: './attach.component.html',
-    styleUrls: ['./attach.component.scss'],
-    standalone: false
+  selector: "mobile-terminal-attach-page",
+  templateUrl: "./attach.component.html",
+  styleUrls: ["./attach.component.scss"],
+  standalone: false,
 })
 export class AttachPageComponent implements OnInit, OnDestroy {
-
-  constructor(private readonly store: Store<State>) { }
+  constructor(private readonly store: Store<State>) {}
 
   public loadingData = false;
   public tableReadyForDisplay = false;
-  public displayedColumns: string[] = ['Serial No.', 'status', 'attach'];
+  public displayedColumns: string[] = ["Serial No.", "status", "attach"];
 
   public assets: { [assetId: string]: AssetTypes.Asset };
   public unmount$: Subject<boolean> = new Subject<boolean>();
@@ -36,70 +42,116 @@ export class AttachPageComponent implements OnInit, OnDestroy {
   public sortedMobileTerminals: ReadonlyArray<MobileTerminalTypes.MobileTerminal>;
 
   public createWithSerialNo: (serialNo: string) => void;
-  public saveMobileTerminal: (mobileTerminal: MobileTerminalTypes.MobileTerminal) => void;
+  public saveMobileTerminal: (
+    mobileTerminal: MobileTerminalTypes.MobileTerminal,
+  ) => void;
 
   mapStateToProps() {
-    this.store.select(AssetSelectors.getCurrentAssetList).pipe(
-      takeUntil(this.unmount$),
-      filter(searchResults => searchResults.length !== 0 && typeof this.lastSearchedSerialNo !== 'undefined')
-    ).subscribe((searchResults) => {
-      this.loadingData = false;
-      this.tableReadyForDisplay = true;
-      this.assets = searchResults.reduce((acc, asset) => ({ ...acc, [asset.id]: asset }), {});
-    });
-    this.store.select(MobileTerminalSelectors.getLastSearchResult).pipe(
-      takeUntil(this.unmount$),
-      filter(searchResults => searchResults !== undefined && typeof this.lastSearchedSerialNo !== 'undefined')
-    ).subscribe((searchResults) => {
-      const assetIds = searchResults.reduce((acc, searchResult) => {
-        if(typeof searchResult.assetId !== 'undefined' && searchResult.assetId !== null) {
-          acc = [ ...acc, searchResult.assetId ];
-        }
-        return acc;
-      }, []);
-
-      if(assetIds.length !== 0) {
-        this.store.dispatch(AssetActions.searchAssets({ searchQuery: {
-          fields: assetIds.map(assetId => ({
-            searchField: 'GUID',
-            searchValue: assetId
-          })),
-          logicalAnd: false
-        } }));
-      } else {
+    this.store
+      .select(AssetSelectors.getCurrentAssetList)
+      .pipe(
+        takeUntil(this.unmount$),
+        filter(
+          (searchResults) =>
+            searchResults.length !== 0 &&
+            typeof this.lastSearchedSerialNo !== "undefined",
+        ),
+      )
+      .subscribe((searchResults) => {
         this.loadingData = false;
         this.tableReadyForDisplay = true;
-      }
+        this.assets = searchResults.reduce(
+          (acc, asset) => ({ ...acc, [asset.id]: asset }),
+          {},
+        );
+      });
+    this.store
+      .select(MobileTerminalSelectors.getLastSearchResult)
+      .pipe(
+        takeUntil(this.unmount$),
+        filter(
+          (searchResults) =>
+            searchResults !== undefined &&
+            typeof this.lastSearchedSerialNo !== "undefined",
+        ),
+      )
+      .subscribe((searchResults) => {
+        const assetIds = searchResults?.reduce((acc: any, searchResult) => {
+          if (
+            typeof searchResult.assetId !== "undefined" &&
+            searchResult.assetId !== null
+          ) {
+            acc = [...acc, searchResult.assetId];
+          }
+          return acc;
+        }, []);
 
-      this.mobileTerminals = searchResults;
-      this.sortedMobileTerminals = searchResults;
-    });
+        if (assetIds.length !== 0) {
+          this.store.dispatch(
+            AssetActions.searchAssets({
+              searchQuery: {
+                fields: assetIds.map((assetId: string) => ({
+                  searchField: "GUID",
+                  searchValue: assetId,
+                })),
+                logicalAnd: false,
+              },
+            }),
+          );
+        } else {
+          this.loadingData = false;
+          this.tableReadyForDisplay = true;
+        }
 
-    this.store.select(RouterSelectors.getMergedRoute).pipe(take(1)).subscribe(mergedRoute => {
-      this.mergedRoute = mergedRoute;
-      if(typeof this.mergedRoute.params.assetId !== 'undefined') {
-        this.store.dispatch(AssetActions.getSelectedAsset());
-      }
-    });
+        this.mobileTerminals = searchResults!;
+        this.sortedMobileTerminals = searchResults!;
+      });
+
+    this.store
+      .select(RouterSelectors.getMergedRoute)
+      .pipe(take(1))
+      .subscribe((mergedRoute) => {
+        this.mergedRoute = mergedRoute;
+        if (typeof this.mergedRoute.params.assetId !== "undefined") {
+          this.store.dispatch(AssetActions.getSelectedAsset());
+        }
+      });
   }
 
   mapDispatchToProps() {
     this.searchMobileTerminals = (query: any, includeArchived: boolean) =>
-      this.store.dispatch(MobileTerminalActions.search({ query, includeArchived, saveAsSearchResult: true }));
-    this.saveMobileTerminal = (mobileTerminal: MobileTerminalTypes.MobileTerminal) =>
-      this.store.dispatch(MobileTerminalActions.saveMobileTerminal({ mobileTerminal }));
+      this.store.dispatch(
+        MobileTerminalActions.search({
+          query,
+          includeArchived,
+          saveAsSearchResult: true,
+        }),
+      );
+    this.saveMobileTerminal = (
+      mobileTerminal: MobileTerminalTypes.MobileTerminal,
+    ) =>
+      this.store.dispatch(
+        MobileTerminalActions.saveMobileTerminal({ mobileTerminal }),
+      );
     this.createWithSerialNo = (serialNo: string) =>
-      this.store.dispatch(MobileTerminalActions.createWithSerialNo({ serialNo }));
+      this.store.dispatch(
+        MobileTerminalActions.createWithSerialNo({ serialNo }),
+      );
   }
 
   ngOnInit() {
     const alphanumericWithHyphenTest = (c: UntypedFormControl) => {
       const REGEXP = /^[a-z0-9\-]*$/i;
-      return c.value === null || c.value.length === 0 || REGEXP.test(c.value) ? null : {
-        validateAlphanumericHyphen: true
-      };
+      return c.value === null || c.value.length === 0 || REGEXP.test(c.value)
+        ? null
+        : {
+            validateAlphanumericHyphen: true,
+          };
     };
-    this.serialNo = new UntypedFormControl('', [Validators.required, alphanumericWithHyphenTest]);
+    this.serialNo = new UntypedFormControl("", [
+      Validators.required,
+      alphanumericWithHyphenTest as ValidatorFn,
+    ]);
 
     this.mapStateToProps();
     this.mapDispatchToProps();
@@ -114,20 +166,25 @@ export class AttachPageComponent implements OnInit, OnDestroy {
     this.loadingData = true;
     this.tableReadyForDisplay = false;
     this.lastSearchedSerialNo = this.serialNo.value.trim();
-    this.searchMobileTerminals({ serialNumbers: [this.lastSearchedSerialNo] }, true);
+    this.searchMobileTerminals(
+      { serialNumbers: [this.lastSearchedSerialNo] },
+      true,
+    );
   }
 
   errorMessage() {
-    if (this.serialNo.hasError('required')) {
-      return 'You must enter a value';
+    if (this.serialNo.hasError("required")) {
+      return "You must enter a value";
     }
 
-    return this.serialNo.hasError('validateAlphanumericHyphen') ? 'Not a valid serial number' : '';
+    return this.serialNo.hasError("validateAlphanumericHyphen")
+      ? "Not a valid serial number"
+      : "";
   }
 
   sortData(sort: Sort) {
     const mobileTerminals = this.mobileTerminals.slice();
-    if (!sort.active || sort.direction === '') {
+    if (!sort.active || sort.direction === "") {
       this.sortedMobileTerminals = mobileTerminals;
       return;
     }
@@ -147,14 +204,19 @@ export class AttachPageComponent implements OnInit, OnDestroy {
   }
 
   noPreviousExistingMobileTerminal() {
-    return typeof this.mobileTerminals !== 'undefined' &&
-      this.mobileTerminals.some(mobileTerminal => mobileTerminal.serialNo === this.lastSearchedSerialNo);
+    return (
+      typeof this.mobileTerminals !== "undefined" &&
+      this.mobileTerminals.some(
+        (mobileTerminal) =>
+          mobileTerminal.serialNo === this.lastSearchedSerialNo,
+      )
+    );
   }
 
   attach(mobileTerminal: MobileTerminalTypes.MobileTerminal) {
     this.saveMobileTerminal({
       ...mobileTerminal,
-      assetId: this.mergedRoute.params.assetId
+      assetId: this.mergedRoute.params.assetId,
     });
   }
 }

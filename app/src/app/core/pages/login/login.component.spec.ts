@@ -6,6 +6,7 @@ import { provideMockStore, MockStore } from "@ngrx/store/testing";
 import { MatFormFieldModule } from "@angular/material/form-field";
 
 import { LoginComponent } from "./login.component";
+import { effect, EffectRef } from "@angular/core";
 
 describe("LoginComponent", () => {
   beforeEach(waitForAsync(() => {
@@ -33,13 +34,16 @@ describe("LoginComponent", () => {
   it("should dispatch AuthActions.Login on submit and redirect", () => {
     const { fixture, component } = setup();
     const store = TestBed.inject(MockStore);
-    const dispatchSpy = spyOn(store, "dispatch");
+
+    const dispatchSpy = vi
+      .spyOn(store, "dispatch")
+      .mockReturnValue(effect(() => {}));
 
     const usernameElement = fixture.debugElement.query(
-      By.css("input#loginFormUsername")
+      By.css("input#loginFormUsername"),
     );
     const passwordElement = fixture.debugElement.query(
-      By.css("input#loginFormPassword")
+      By.css("input#loginFormPassword"),
     );
     const submitElement = fixture.debugElement.query(By.css("button"));
 
@@ -55,7 +59,7 @@ describe("LoginComponent", () => {
 
     expect(dispatchSpy).toHaveBeenCalledTimes(1);
     expect(dispatchSpy).toHaveBeenCalledWith(
-      jasmine.objectContaining({ type: "[Auth] Login" })
+      expect.objectContaining({ type: "[Auth] Login" }),
     );
   });
 });

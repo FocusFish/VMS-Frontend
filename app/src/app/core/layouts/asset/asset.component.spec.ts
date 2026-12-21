@@ -67,7 +67,7 @@ describe("AssetLayoutComponent", () => {
     const { fixture } = setup();
     const layoutElement: HTMLElement = fixture.nativeElement;
     const routerOutlet = layoutElement.querySelector(
-      ".asset-layout--grid router-outlet"
+      ".asset-layout--grid router-outlet",
     );
     expect(routerOutlet).not.toBeNull();
   });
@@ -75,7 +75,9 @@ describe("AssetLayoutComponent", () => {
   it("should navigate when key is pressed", () => {
     const { fixture, component } = setup();
     // tslint:disable-next-line:no-string-literal
-    const navigateSpy = spyOn(component["router"], "navigate");
+    const navigateSpy = vi
+      .spyOn(component["router"], "navigate")
+      .mockReturnValue(new Promise<boolean>(() => true));
 
     let expectedTimesCalled = 0;
 
@@ -149,11 +151,11 @@ describe("AssetLayoutComponent", () => {
 
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.matchAssetInfoUrl()).toBeTrue();
+    expect(component.matchAssetInfoUrl()).toBe(true);
     expect(
       fixture.nativeElement.querySelector(
-        ".asset-layout--grid .side-menu .active .text"
-      ).textContent
+        ".asset-layout--grid .side-menu .active .text",
+      ).textContent,
     ).toBe("Asset info");
 
     currentState = {
@@ -176,13 +178,13 @@ describe("AssetLayoutComponent", () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector(
-        ".asset-layout--grid .side-menu .active .text"
-      ).textContent
+        ".asset-layout--grid .side-menu .active .text",
+      ).textContent,
     ).toBe("Mobile terminal");
 
     const router = TestBed.inject(Router);
     ngZone.run(() =>
-      router.navigate(["/asset/ba498d76-ecd1-486a-9302-728367b237a7/contacts"])
+      router.navigate(["/asset/ba498d76-ecd1-486a-9302-728367b237a7/contacts"]),
     );
     tick();
     currentState = {
@@ -205,12 +207,12 @@ describe("AssetLayoutComponent", () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector(
-        ".asset-layout--grid .side-menu .active .text"
-      ).textContent
+        ".asset-layout--grid .side-menu .active .text",
+      ).textContent,
     ).toBe("Contacts");
 
     ngZone.run(() =>
-      router.navigate(["/asset/ba498d76-ecd1-486a-9302-728367b237a7/notes"])
+      router.navigate(["/asset/ba498d76-ecd1-486a-9302-728367b237a7/notes"]),
     );
     tick();
     currentState = {
@@ -233,12 +235,14 @@ describe("AssetLayoutComponent", () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector(
-        ".asset-layout--grid .side-menu .active .text"
-      ).textContent
+        ".asset-layout--grid .side-menu .active .text",
+      ).textContent,
     ).toBe("Notes");
 
     ngZone.run(() =>
-      router.navigate(["/asset/ba498d76-ecd1-486a-9302-728367b237a7/positions"])
+      router.navigate([
+        "/asset/ba498d76-ecd1-486a-9302-728367b237a7/positions",
+      ]),
     );
     tick();
     currentState = {
@@ -261,8 +265,8 @@ describe("AssetLayoutComponent", () => {
     fixture.detectChanges();
     expect(
       fixture.nativeElement.querySelector(
-        ".asset-layout--grid .side-menu .active .text"
-      ).textContent
+        ".asset-layout--grid .side-menu .active .text",
+      ).textContent,
     ).toBe("Last positions");
   }));
 });

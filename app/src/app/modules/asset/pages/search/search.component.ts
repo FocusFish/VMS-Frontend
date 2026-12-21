@@ -4,6 +4,7 @@ import {
   OnDestroy,
   ViewChild,
   ViewContainerRef,
+  TemplateRef,
 } from "@angular/core";
 import { Store } from "@ngrx/store";
 import { Subscription, Subject } from "rxjs";
@@ -35,7 +36,7 @@ import {
 const allCountries = getNames("en");
 const allCountryCodes = Object.entries(allCountries).reduce(
   (obj, [key, value]) => ({ ...obj, [value]: alpha2ToAlpha3(key) }),
-  {}
+  {},
 );
 
 import { State } from "@app/app-reducer";
@@ -43,17 +44,17 @@ import { State } from "@app/app-reducer";
 import { AssetTypes, AssetActions, AssetSelectors } from "@data/asset";
 
 @Component({
-    selector: "asset-search-page",
-    templateUrl: "./search.component.html",
-    styleUrls: ["./search.component.scss"],
-    standalone: false
+  selector: "asset-search-page",
+  templateUrl: "./search.component.html",
+  styleUrls: ["./search.component.scss"],
+  standalone: false,
 })
 export class SearchPageComponent implements OnInit, OnDestroy {
-  @ViewChild("toolbox") toolbox;
+  @ViewChild("toolbox") toolbox: TemplateRef<any>;
 
   constructor(
     private readonly store: Store<State>,
-    private readonly viewContainerRef: ViewContainerRef
+    private readonly viewContainerRef: ViewContainerRef,
   ) {}
 
   public unmount$: Subject<boolean> = new Subject<boolean>();
@@ -70,7 +71,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
     "flagStateCode",
     "mmsi",
   ];
-  public assetSearchObject = {
+  public assetSearchObject: Record<any, any> = {
     search: "",
     searchType: "Swedish Assets",
     flagState: [],
@@ -95,14 +96,14 @@ export class SearchPageComponent implements OnInit, OnDestroy {
       .select(AssetSelectors.getLastUserAssetSearch)
       .pipe(
         filter((lastSearch) => lastSearch !== null),
-        take(1)
+        take(1),
       )
       .subscribe((lastUserAssetSearch) => {
         if (lastUserAssetSearch !== null) {
           this.store.dispatch(
             AssetActions.setCurrentAssetList({
               assetListIdentifier: lastUserAssetSearch,
-            })
+            }),
           );
         }
         this.store
@@ -120,7 +121,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
           .select(AssetSelectors.getCurrentAssetListSearchQuery)
           .pipe(
             takeUntil(this.unmount$),
-            filter((searchQuery) => searchQuery !== null)
+            filter((searchQuery) => searchQuery !== null),
           )
           .subscribe((searchQuery) => {
             let searchQueryIncluded = true;
@@ -156,8 +157,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
                 ...this.assetSearchObject,
                 searchType: "other",
                 flagState: flagStateSearch.fields.map(
-                  (flagstateField: AssetTypes.AssetListSearchQueryField) =>
-                    flagstateField.searchValue
+                  (flagstateField: any) => flagstateField.searchValue,
                 ),
               };
               if (searchQuery.fields.length === 1) {
@@ -171,21 +171,13 @@ export class SearchPageComponent implements OnInit, OnDestroy {
               let search: string;
               if (searchStringQuery.logicalAnd === true) {
                 search = searchStringQuery.fields
-                  .reduce(
-                    (
-                      searchString: string,
-                      query: AssetTypes.AssetListSearchQuery
-                    ) => {
-                      searchString +=
-                        " && " +
-                        (
-                          query
-                            .fields[0] as AssetTypes.AssetListSearchQueryField
-                        ).searchValue;
-                      return searchString;
-                    },
-                    ""
-                  )
+                  .reduce((searchString: string, query: any) => {
+                    searchString +=
+                      " && " +
+                      (query.fields[0] as AssetTypes.AssetListSearchQueryField)
+                        .searchValue;
+                    return searchString;
+                  }, "")
                   .substring(4);
               } else {
                 search = (
@@ -244,10 +236,12 @@ export class SearchPageComponent implements OnInit, OnDestroy {
           fields: [
             ...searchQuery.fields,
             {
-              fields: this.assetSearchObject.flagState.map((flagstate) => ({
-                searchField: "flagStateCode",
-                searchValue: flagstate,
-              })),
+              fields: this.assetSearchObject.flagState.map(
+                (flagstate: string) => ({
+                  searchField: "flagStateCode",
+                  searchValue: flagstate,
+                }),
+              ),
               logicalAnd: false,
             },
           ],
@@ -259,7 +253,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
         const splitSearch = this.assetSearchObject.search.split("&&");
 
         const searchStringQuery = {
-          fields: splitSearch.map((searchString) => ({
+          fields: splitSearch.map((searchString: string) => ({
             fields: searchFields.map((searchField) => {
               return {
                 searchField,
@@ -286,7 +280,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
           searchQuery,
           userSearch: true,
           includeInactivated: this.assetSearchObject.includeInactivated,
-        })
+        }),
       );
     };
 
@@ -338,19 +332,19 @@ export class SearchPageComponent implements OnInit, OnDestroy {
           return compareTableSortNumber(
             a.mmsi as unknown as number,
             b.mmsi as unknown as number,
-            isAsc
+            isAsc,
           );
         case "flagStateCode":
           return compareTableSortString(
             a.flagStateCode,
             b.flagStateCode,
-            isAsc
+            isAsc,
           );
         case "externalMarking":
           return compareTableSortString(
             a.externalMarking,
             b.externalMarking,
-            isAsc
+            isAsc,
           );
         case "cfr":
           return compareTableSortString(a.cfr, b.cfr, isAsc);
@@ -380,7 +374,7 @@ export class SearchPageComponent implements OnInit, OnDestroy {
 
     csv =
       csv +
-      this.sortedAssets.reduce((acc, asset, mtIndex) => {
+      this.sortedAssets.reduce((acc: any, asset: any, mtIndex) => {
         return (
           acc +
           this.displayedColumns.reduce((csvRow, column, index) => {

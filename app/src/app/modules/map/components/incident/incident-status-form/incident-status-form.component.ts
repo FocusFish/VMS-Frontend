@@ -1,15 +1,22 @@
-import { Component, EventEmitter, Input, Output, OnChanges } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+} from "@angular/core";
+import { UntypedFormGroup } from "@angular/forms";
 
-import { IncidentTypes } from '@data/incident';
-import { createIncidentStatusFormValidator } from './form-validator';
-import { errorMessage } from '@app/helpers/validators/error-messages';
+import { IncidentTypes } from "@data/incident";
+import { createIncidentStatusFormValidator } from "./form-validator";
+import { errorMessage } from "@app/helpers/validators/error-messages";
+import { StatusTranslationKeys } from "@data/incident/incident.types";
 
 @Component({
-    selector: 'map-incident-status-form',
-    templateUrl: './incident-status-form.component.html',
-    styleUrls: ['./incident-status-form.component.scss'],
-    standalone: false
+  selector: "map-incident-status-form",
+  templateUrl: "./incident-status-form.component.html",
+  styleUrls: ["./incident-status-form.component.scss"],
+  standalone: false,
 })
 export class IncidentStatusFormComponent implements OnChanges {
   @Input() status: string;
@@ -31,12 +38,12 @@ export class IncidentStatusFormComponent implements OnChanges {
   }
 
   getStatusText(status: string) {
-    return IncidentTypes.StatusTranslations[status];
+    return IncidentTypes.StatusTranslations[status as StatusTranslationKeys];
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {

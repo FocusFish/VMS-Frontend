@@ -16,10 +16,10 @@ import { IncidentResolveDialogComponent } from "@modules/map/components/incident
 import { IncidentTypeFormDialogComponent } from "@modules/map/components/incident/incident-type-form-dialog/incident-type-form-dialog.component";
 
 @Component({
-    selector: "map-incident",
-    templateUrl: "./incident.component.html",
-    styleUrls: ["./incident.component.scss"],
-    standalone: false
+  selector: "map-incident",
+  templateUrl: "./incident.component.html",
+  styleUrls: ["./incident.component.scss"],
+  standalone: false,
 })
 export class IncidentComponent implements OnChanges {
   @Input() asset: AssetTypes.AssetData;
@@ -29,25 +29,25 @@ export class IncidentComponent implements OnChanges {
   @Input() userTimezone: string;
 
   @Input() createManualMovement: (
-    manualMovement: AssetTypes.ManualMovement
+    manualMovement: AssetTypes.ManualMovement,
   ) => void;
   @Input() updateIncidentType: (
     incindentId: number,
     incidentType: IncidentTypes.IncidentTypes,
-    expiryDate?: number
+    expiryDate?: number,
   ) => void;
   @Input() updateIncidentStatus: (
     incindentId: number,
     status: string,
-    expiryDate?: number
+    expiryDate?: number,
   ) => void;
   @Input() updateIncidentExpiry: (
     incindentId: number,
-    expiryDate: number
+    expiryDate: number,
   ) => void;
   @Input() createNote: (
     incidentId: number,
-    note: NotesTypes.NoteParameters
+    note: NotesTypes.NoteParameters,
   ) => void;
   @Input() pollIncident: (incidentId: number, comment: string) => void;
   @Input() setActiveWorkflow: (workflow: string) => void;
@@ -75,7 +75,7 @@ export class IncidentComponent implements OnChanges {
 
     this.lastKnownPositionFormatted = convertDDToDDM(
       this.incident.lastKnownLocation.location.latitude,
-      this.incident.lastKnownLocation.location.longitude
+      this.incident.lastKnownLocation.location.longitude,
     );
   }
 
@@ -105,6 +105,10 @@ export class IncidentComponent implements OnChanges {
   };
 
   public changeExpiryDate = (expiryDate: number | null) => {
+    if (!expiryDate) {
+      return;
+    }
+
     return this.updateIncidentExpiry(this.incident.id, expiryDate);
   };
 
@@ -128,8 +132,11 @@ export class IncidentComponent implements OnChanges {
       },
     };
     return (
-      typeof permission[this.incident.type] !== "undefined" &&
-      permission[this.incident.type][this.incident.status] === true
+      typeof permission[this.incident.type as "ASSET_NOT_SENDING"] !==
+        "undefined" &&
+      permission[this.incident.type as "ASSET_NOT_SENDING"][
+        this.incident.status as "INCIDENT_CREATED" | "ATTEMPTED_CONTACT"
+      ] === true
     );
   }
 
@@ -147,8 +154,11 @@ export class IncidentComponent implements OnChanges {
       },
     };
     return (
-      typeof permission[this.incident.type] !== "undefined" &&
-      permission[this.incident.type][this.incident.status] === true
+      typeof permission[this.incident.type as "SEASONAL_FISHING" | "PARKED"] !==
+        "undefined" &&
+      permission[this.incident.type as "SEASONAL_FISHING" | "PARKED"][
+        this.incident.status as "PARKED" | "RECEIVING_AIS_POSITIONS" | "OVERDUE"
+      ] === true
     );
   }
 
@@ -189,7 +199,7 @@ export class IncidentComponent implements OnChanges {
       IncidentAttemptedContactDialogComponent,
       {
         data: { incident: this.incident },
-      }
+      },
     );
 
     dialogRef
@@ -198,7 +208,7 @@ export class IncidentComponent implements OnChanges {
       .subscribe((detachResult) => {
         if (typeof detachResult !== "undefined" && detachResult !== false) {
           this.changeStatus(
-            IncidentTypes.AssetNotSendingStatuses.ATTEMPTED_CONTACT
+            IncidentTypes.AssetNotSendingStatuses.ATTEMPTED_CONTACT,
           );
           this.createNoteCurried(detachResult.note);
         }

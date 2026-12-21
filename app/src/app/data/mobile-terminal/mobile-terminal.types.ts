@@ -49,7 +49,7 @@ export type MobileTerminal = Readonly<{
   active: boolean;
   antenna: string;
   archived: boolean;
-  assetId: string;
+  assetId: string | null;
   channels: ReadonlyArray<Channel>;
   comment: string;
   createTime: string;
@@ -132,8 +132,8 @@ export type State = Readonly<{
   plugins: ReadonlyArray<Plugin>;
   formFieldsValid: FormFieldsValid;
   searchResults: Readonly<{ readonly [hash: number]: ReadonlyArray<string> }>;
-  lastSearchHash: number;
-  createWithSerialNo: string;
+  lastSearchHash: number | null;
+  createWithSerialNo: string | null;
   mobileTerminalHistory: Readonly<{
     readonly [mobileTerminalId: string]: MobileTerminalHistoryList;
   }>;

@@ -1,33 +1,29 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from "@angular/core/testing";
 
-import { TracksActivitiesComponent } from './tracks-activities.component';
+import { TracksActivitiesComponent } from "./tracks-activities.component";
+import Map from "ol/Map";
 
-describe('TracksActivitiesComponent', () => {
+describe("TracksActivitiesComponent", () => {
   let component: TracksActivitiesComponent;
   let fixture: ComponentFixture<TracksActivitiesComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ TracksActivitiesComponent ]
-    })
-    .compileComponents();
+      declarations: [TracksActivitiesComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(TracksActivitiesComponent);
     component = fixture.componentInstance;
 
-    component.map = {
-      addLayer: (vectorLayer) => {},
-      removeLayer: (vectorLayer) => {},
-      once: () => {}
-    };
+    component.map = vi.mockObject(new Map());
     component.activityTracks = {};
 
     fixture.detectChanges();
   });
 
-  it('should create', () => {
+  it("should create", () => {
     expect(component).toBeTruthy();
   });
 });

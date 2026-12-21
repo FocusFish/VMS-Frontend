@@ -10,10 +10,10 @@ import { errorMessage } from "@app/helpers/validators/error-messages";
 import moment from "moment-timezone";
 
 @Component({
-    selector: "map-incident-type-form-dialog",
-    templateUrl: "./incident-type-form-dialog.component.html",
-    styleUrls: ["./incident-type-form-dialog.component.scss"],
-    standalone: false
+  selector: "map-incident-type-form-dialog",
+  templateUrl: "./incident-type-form-dialog.component.html",
+  styleUrls: ["./incident-type-form-dialog.component.scss"],
+  standalone: false,
 })
 export class IncidentTypeFormDialogComponent {
   public formValidator: UntypedFormGroup;
@@ -24,14 +24,21 @@ export class IncidentTypeFormDialogComponent {
       type: string;
       types: IncidentTypes.IncidentTypesCollection;
       incident: IncidentTypes.Incident;
-    }
+    },
   ) {
     this.formValidator = createIncidentTypeFormValidator(this.data.type);
   }
 
-  getTypeName(type) {
-    return typeof IncidentTypes.IncidentTypesTranslations[type] !== "undefined"
-      ? IncidentTypes.IncidentTypesTranslations[type]
+  getTypeName(type: any) {
+    const key = type as
+      | "ASSET_NOT_SENDING"
+      | "SEASONAL_FISHING"
+      | "OWNERSHIP_TRANSFER"
+      | "LONG_TERM_PARKED"
+      | "PARKED"
+      | "MANUAL_POSITION_MODE";
+    return typeof IncidentTypes.IncidentTypesTranslations[key] !== "undefined"
+      ? IncidentTypes.IncidentTypesTranslations[key]
       : type;
   }
 
@@ -48,8 +55,8 @@ export class IncidentTypeFormDialogComponent {
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {
@@ -58,6 +65,6 @@ export class IncidentTypeFormDialogComponent {
 
   updateTimestamp(dateTime: moment.Moment) {
     const formControl = this.formValidator.get("expiryDate");
-    formControl.setValue(dateTime);
+    formControl?.setValue(dateTime);
   }
 }

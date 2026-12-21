@@ -61,7 +61,7 @@ export class HistoryPageComponent implements OnInit, OnDestroy {
         const assetIds = Object.values(this.mobileTerminalHistoryList).reduce(
           (acc: string[], mtHistory) => {
             if (
-              typeof mtHistory.snapshot.assetId !== "undefined" &&
+              mtHistory?.snapshot?.assetId &&
               !acc.includes(mtHistory.snapshot.assetId)
             ) {
               acc.push(mtHistory.snapshot.assetId);

@@ -27,7 +27,7 @@
       },
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": {
               "base": "dist/vms-frontend"
@@ -105,6 +105,18 @@
                   "with": "src/environments/environment.dev.ts"
                 }
               ]
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "assets": ["src/favicon.ico", "src/assets"],
+              "styles": ["src/styles.scss"],
+              "polyfills": [
+                "zone.js",
+                "zone.js/plugins/zone-testing",
+                "zone.js/plugins/vitest-patch"
+              ]
             }
           },
           "defaultConfiguration": ""
@@ -134,29 +146,15 @@
           }
         },
         "test": {
-          "builder": "@angular-devkit/build-angular:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
             "tsConfig": "src/tsconfig.spec.json",
-            "karmaConfig": "src/karma.conf.js",
-            "styles": [
-              "src/angular-theme.scss",
-              "./node_modules/ol/ol.css",
-              "node_modules/@fortawesome/fontawesome-free/scss/fontawesome.scss",
-              "node_modules/@fortawesome/fontawesome-free/scss/solid.scss",
-              "node_modules/@fortawesome/fontawesome-free/scss/regular.scss",
-              "node_modules/@fortawesome/fontawesome-free/scss/brands.scss",
-              "node_modules/remixicon/fonts/remixicon.css",
-              "src/styles.scss",
-              "src/app/modules/map/map.scss"
-            ],
-            "stylePreprocessorOptions": {
-              "includePaths": ["src/app"]
-            },
-            "scripts": ["node_modules/chart.js/dist/Chart.js"],
-            "assets": ["src/favicon.ico", "src/assets"],
-            "codeCoverageExclude": ["src/testing/**/*"]
+            "reporters": ["default"],
+            "coverageReporters": ["html", "lcov", "text-summary"],
+            "setupFiles": ["src/test.ts"],
+            "buildTarget": ":build:testing",
+            "runner": "vitest",
+            "runnerConfig": "vitest.config.ts"
           }
         }
       }

@@ -1,23 +1,22 @@
-import { Component, Input, OnChanges } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Subscription, Observable } from 'rxjs';
-import { map, take } from 'rxjs/operators';
-import { UntypedFormGroup, FormControl } from '@angular/forms';
+import { Component, Input, OnChanges } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { Subscription, Observable } from "rxjs";
+import { map, take } from "rxjs/operators";
+import { UntypedFormGroup, FormControl } from "@angular/forms";
 
-import { State } from '@app/app-reducer';
-import { NotesActions, NotesTypes, NotesSelectors } from '@data/notes';
-import { RouterTypes, RouterSelectors } from '@data/router';
-import { createNotesFormValidator } from './form-validator';
-import { errorMessage } from '@app/helpers/validators/error-messages';
+import { State } from "@app/app-reducer";
+import { NotesActions, NotesTypes, NotesSelectors } from "@data/notes";
+import { RouterTypes, RouterSelectors } from "@data/router";
+import { createNotesFormValidator } from "./form-validator";
+import { errorMessage } from "@app/helpers/validators/error-messages";
 
 @Component({
-    selector: 'notes-form',
-    templateUrl: './form.component.html',
-    styleUrls: ['./form.component.scss'],
-    standalone: false
+  selector: "notes-form",
+  templateUrl: "./form.component.html",
+  styleUrls: ["./form.component.scss"],
+  standalone: false,
 })
 export class FormComponent implements OnChanges {
-
   @Input() note: NotesTypes.Note;
   @Input() save: (note: NotesTypes.Note) => void;
   @Input() create: boolean;
@@ -28,7 +27,7 @@ export class FormComponent implements OnChanges {
   public formValidator: UntypedFormGroup;
 
   ngOnChanges() {
-    if(this.formValidator === undefined || !this.dontUpdate) {
+    if (this.formValidator === undefined || !this.dontUpdate) {
       this.formValidator = createNotesFormValidator(this.note);
     }
   }
@@ -42,8 +41,8 @@ export class FormComponent implements OnChanges {
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {

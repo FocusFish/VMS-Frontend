@@ -11,10 +11,10 @@ type QueryParam = Readonly<{
 }>;
 
 @Component({
-    selector: "map-asset-search",
-    templateUrl: "./asset-search.component.html",
-    styleUrls: ["./asset-search.component.scss"],
-    standalone: false
+  selector: "map-asset-search",
+  templateUrl: "./asset-search.component.html",
+  styleUrls: ["./asset-search.component.scss"],
+  standalone: false,
 })
 export class AssetSearchComponent implements OnChanges {
   // tslint:disable:ban-types
@@ -23,17 +23,17 @@ export class AssetSearchComponent implements OnChanges {
   @Input() selectAsset: Function;
   // tslint:enable:ban-types
   @Input() setActiveInformationPanel: (
-    activeInformationPanel: string | null
+    activeInformationPanel: string | null,
   ) => void;
   @Input() setActiveRightPanel: (
-    activeRightPanel: ReadonlyArray<string>
+    activeRightPanel: ReadonlyArray<string>,
   ) => void;
   @Input() autocompleteResult: Array<AssetTypes.AssetMovementWithAsset>;
 
   public searchResults = [];
   public searchQuery = "";
 
-  searchKeyUp = (event) => {
+  searchKeyUp = (event: any) => {
     if (
       event.key !== "Enter" &&
       typeof event.key !== "undefined" &&
@@ -48,7 +48,7 @@ export class AssetSearchComponent implements OnChanges {
     } else if (
       event.key === "Enter" &&
       this.searchQuery.match(
-        /^(\/c)\s*(N|S)\s+(\d{1,3})(°)\s+(\d{1,2})(\.)(\d{1,})(')\s+(W|E)\s+(\d{1,3})(°)\s+(\d{1,2})(\.)(\d{1,})(')$/
+        /^(\/c)\s*(N|S)\s+(\d{1,3})(°)\s+(\d{1,2})(\.)(\d{1,})(')\s+(W|E)\s+(\d{1,3})(°)\s+(\d{1,2})(\.)(\d{1,})(')$/,
       )
     ) {
       // Match: /c  N 47° 55.8' E 11° 36.18'
@@ -62,7 +62,7 @@ export class AssetSearchComponent implements OnChanges {
     } else if (
       event.key === "Enter" &&
       this.searchQuery.match(
-        /^(\/c)\s*(\d{1,3})\s+(\d{1,2})[,.]{1}(\d+)\s+(\d{1,3})\s+(\d{1,2})[,.]{1}(\d+)/
+        /^(\/c)\s*(\d{1,3})\s+(\d{1,2})[,.]{1}(\d+)\s+(\d{1,3})\s+(\d{1,2})[,.]{1}(\d+)/,
       )
     ) {
       // Match: /c 57 56,680  11 33,840
@@ -75,7 +75,7 @@ export class AssetSearchComponent implements OnChanges {
         lat,
         latitudeMS,
         long,
-        longitudeMS
+        longitudeMS,
       );
       const latitude = location.latitude;
       const longitude = location.longitude;
@@ -85,7 +85,7 @@ export class AssetSearchComponent implements OnChanges {
       this.searchQuery.match(/^(\/c)\s*(\-?\d+(\.\d+)?),?\s*(\-?\d+(\.\d+)?)$/)
     ) {
       const searchQueryParts = this.searchQuery.split(
-        /^(\/c)\s*(\-?\d+(\.\d+)?),?\s*(\-?\d+(\.\d+)?)$/
+        /^(\/c)\s*(\-?\d+(\.\d+)?),?\s*(\-?\d+(\.\d+)?)$/,
       );
       const latitude = parseFloat(searchQueryParts[2]);
       const longitude = parseFloat(searchQueryParts[4]);
@@ -93,16 +93,16 @@ export class AssetSearchComponent implements OnChanges {
     }
   };
 
-  optionSelected = (event) => {
+  optionSelected = (event: any) => {
     const selectedId = event.option._element.nativeElement.id;
     const selectedAsset = this.autocompleteResult.find(
-      (asset) => asset.asset.id === selectedId
+      (asset) => asset.asset.id === selectedId,
     );
-    this.selectAsset(selectedAsset.asset.id);
-    this.centerMapOnPosition(selectedAsset.assetMovement.movement.location);
+    this.selectAsset(selectedAsset?.asset.id);
+    this.centerMapOnPosition(selectedAsset?.assetMovement.movement.location);
     this.setActiveInformationPanel(null);
     this.setActiveRightPanel(["showAsset"]);
-    setTimeout(() => document.getElementById("asset-search-field").blur(), 0);
+    setTimeout(() => document.getElementById("asset-search-field")?.blur(), 0);
   };
 
   ngOnChanges() {
@@ -124,7 +124,7 @@ export class AssetSearchComponent implements OnChanges {
             // names must be equal
             return 0;
           })
-          .reduce((acc, assetWrapper, index) => {
+          .reduce((acc: any, assetWrapper, index) => {
             if (index >= 10) {
               return acc;
             }

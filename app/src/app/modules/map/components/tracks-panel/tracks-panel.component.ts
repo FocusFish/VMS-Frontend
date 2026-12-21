@@ -39,17 +39,20 @@ type ExtendedTrack = Readonly<{
 }>;
 
 @Component({
-    selector: "map-tracks-panel",
-    templateUrl: "./tracks-panel.component.html",
-    styleUrls: ["./tracks-panel.component.scss"],
-    animations: [
-        trigger("detailExpand", [
-            state("collapsed", style({ height: "0px", minHeight: "0" })),
-            state("expanded", style({ height: "*" })),
-            transition("expanded <=> collapsed", animate("225ms cubic-bezier(0.4, 0.0, 0.2, 1)")),
-        ]),
-    ],
-    standalone: false
+  selector: "map-tracks-panel",
+  templateUrl: "./tracks-panel.component.html",
+  styleUrls: ["./tracks-panel.component.scss"],
+  animations: [
+    trigger("detailExpand", [
+      state("collapsed", style({ height: "0px", minHeight: "0" })),
+      state("expanded", style({ height: "*" })),
+      transition(
+        "expanded <=> collapsed",
+        animate("225ms cubic-bezier(0.4, 0.0, 0.2, 1)"),
+      ),
+    ]),
+  ],
+  standalone: false,
 })
 export class TracksPanelComponent implements OnChanges {
   @Input() track: Readonly<AssetTypes.AssetTrack>;
@@ -57,9 +60,9 @@ export class TracksPanelComponent implements OnChanges {
     [assetId: string]: ReadonlyArray<ActivityTypes.Activity>;
   };
   @Input() selectedMovement: string;
-  @Input() selectMovement: (movementId: string) => void;
+  @Input() selectMovement: (movementId: string | null) => void;
   @Input() selectedActivity: string;
-  @Input() selectActivity: (activityId: string) => void;
+  @Input() selectActivity: (activityId: string | null) => void;
   @Input() panelExpanded: boolean;
   @Input() userTimezone: string; // Ensure the component is updated when the timezone changes.
 
@@ -116,7 +119,7 @@ export class TracksPanelComponent implements OnChanges {
         locationDDM: convertDDToDDM(
           position.location.latitude,
           position.location.longitude,
-          2
+          2,
         ),
         speed: position.speed,
         formattedSpeed:
@@ -124,9 +127,10 @@ export class TracksPanelComponent implements OnChanges {
         heading: position.heading,
         formattedCalculatedSpeed:
           typeof position.calculatedSpeed === "number"
-            ? position.speed.toFixed(2)
+            ? position?.speed?.toFixed(2)
             : "",
         oceanRegion:
+          // @ts-ignore
           AssetTypes.OceanRegionTranslation[position.sourceSatelliteId],
         type: position.source === "AIS" ? position.source : "VMS",
         movement: position,
@@ -134,21 +138,21 @@ export class TracksPanelComponent implements OnChanges {
       if (typeof this.activityTracks[this.track.assetId] !== "undefined") {
         const activities: ReadonlyArray<ExtendedTrack> = this.activityTracks[
           this.track.assetId
-        ].reduce((acc, activity) => {
+        ].reduce((acc: any, activity) => {
           if (activity.relatedActivities.length > 0) {
             acc = acc.concat(
               activity.relatedActivities.map((relatedActivity) => ({
                 id: activity.faReportID + "-" + relatedActivity.activityType,
                 timestamp: relatedActivity.occurence,
                 formattedTimestamp: formatUnixtimeSeconds(
-                  relatedActivity.occurence
+                  relatedActivity.occurence,
                 ),
                 latitude: relatedActivity.latitude,
                 longitude: relatedActivity.longitude,
                 locationDDM: convertDDToDDM(
                   relatedActivity.latitude,
                   relatedActivity.longitude,
-                  2
+                  2,
                 ),
                 speed: null,
                 formattedSpeed: "",
@@ -156,10 +160,10 @@ export class TracksPanelComponent implements OnChanges {
                 type: relatedActivity.activityType
                   .toLowerCase()
                   .replace(/^_*(.)|_+(.)/g, (s, c, d) =>
-                    c ? c.toUpperCase() : " " + d.toUpperCase()
+                    c ? c.toUpperCase() : " " + d.toUpperCase(),
                   ),
                 activity: activity,
-              }))
+              })),
             );
           } else {
             acc.push({
@@ -171,7 +175,7 @@ export class TracksPanelComponent implements OnChanges {
               locationDDM: convertDDToDDM(
                 activity.latitude,
                 activity.longitude,
-                2
+                2,
               ),
               speed: null,
               formattedSpeed: "",
@@ -179,7 +183,7 @@ export class TracksPanelComponent implements OnChanges {
               type: activity.activityType
                 .toLowerCase()
                 .replace(/^_*(.)|_+(.)/g, (s, c, d) =>
-                  c ? c.toUpperCase() : " " + d.toUpperCase()
+                  c ? c.toUpperCase() : " " + d.toUpperCase(),
                 ),
               activity: activity,
             });
@@ -189,13 +193,13 @@ export class TracksPanelComponent implements OnChanges {
         this.formattedTrack = this.formattedTrack.concat(activities);
       }
       this.hasVms = this.formattedTrack.some(
-        (position) => position.type === "VMS"
+        (position) => position.type === "VMS",
       );
       this.hasAis = this.formattedTrack.some(
-        (position) => position.type === "AIS"
+        (position) => position.type === "AIS",
       );
       this.hasActivities = this.formattedTrack.some(
-        (position) => position.type !== "VMS" && position.type !== "AIS"
+        (position) => position.type !== "VMS" && position.type !== "AIS",
       );
       this.sortAndFilterData(this.currentSorting);
     }
@@ -211,12 +215,12 @@ export class TracksPanelComponent implements OnChanges {
         (this.showAis && position.type == "AIS") ||
         (this.showActivities &&
           position.type != "VMS" &&
-          position.type != "AIS")
+          position.type != "AIS"),
     );
 
     if (!sort.active || sort.direction === "") {
       this.sortedTrack = new MatTableDataSource<ExtendedTrack>(
-        filteredPositions
+        filteredPositions,
       );
       this.sortedTrack.paginator = this.paginator;
       return;
@@ -233,15 +237,19 @@ export class TracksPanelComponent implements OnChanges {
           case "longitude":
             return compareTableSortNumber(a.longitude, b.longitude, isAsc);
           case "speed":
-            return compareTableSortNumber(a.speed, b.speed, isAsc);
+            return compareTableSortNumber(a.speed ?? 0, b.speed ?? 0, isAsc);
           case "heading":
-            return compareTableSortNumber(a.heading, b.heading, isAsc);
+            return compareTableSortNumber(
+              a.heading ?? 0,
+              b.heading ?? 0,
+              isAsc,
+            );
           case "type":
             return compareTableSortString(a.type, b.type, isAsc);
           default:
             return 0;
         }
-      })
+      }),
     );
     this.sortedTrack.paginator = this.paginator;
   }

@@ -1,20 +1,21 @@
-import { waitForAsync, TestBed } from '@angular/core/testing';
+import { waitForAsync, TestBed } from "@angular/core/testing";
 
-import { deg2rad } from '@app/helpers/helpers';
-import { fromLonLat } from 'ol/proj';
+import { deg2rad } from "@app/helpers/helpers";
+import { fromLonLat } from "ol/proj";
 
-import { AssetsComponent } from './assets.component';
-import AssetMovementWithEssentialsStub from '@data/asset/stubs/assetMovementWithEssentials.stub';
+import { AssetsComponent } from "./assets.component";
+import AssetMovementWithEssentialsStub from "@data/asset/stubs/assetMovementWithEssentials.stub";
+import Map from "ol/Map";
+import { Style } from "ol/style";
+import Feature from "ol/Feature";
+import { Point } from "ol/geom";
 
 /* tslint:disable:no-string-literal */
-describe('AssetsComponent', () => {
+describe("AssetsComponent", () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [
-        AssetsComponent
-      ]
-    })
-    .compileComponents();
+      declarations: [AssetsComponent],
+    }).compileComponents();
   }));
 
   const setup = () => {
@@ -22,163 +23,251 @@ describe('AssetsComponent', () => {
     const component = fixture.componentInstance;
     component.assets = [];
     component.selectedAssets = [];
-    component.map = { removeLayer: (layer) => {}};
-    component['namesVisible'] = false;
-    component['speedsVisible'] = true;
-    component['namesVisibleCalculated'] = false;
-    component['speedsVisibleCalculated'] = true;
+    component.map = vi.mockObject(new Map());
+    component["namesVisible"] = false;
+    component["speedsVisible"] = true;
+    component["namesVisibleCalculated"] = false;
+    component["speedsVisibleCalculated"] = true;
     component.selectAsset = () => {};
     component.registerOnSelectFunction = () => {};
     component.unregisterOnSelectFunction = () => {};
     return { fixture, component };
   };
 
-  it('should create', () => {
+  it("should create", () => {
     const { component } = setup();
     expect(component).toBeTruthy();
   });
 
-  it('should generate the correct text below asset', () => {
+  it("should generate the correct text below asset", () => {
     const { component } = setup();
-    component['namesVisibleCalculated'] = true;
-    component['speedsVisibleCalculated'] = false;
+    component["namesVisibleCalculated"] = true;
+    component["speedsVisibleCalculated"] = false;
     let text = component.getTextStyleForName(AssetMovementWithEssentialsStub);
     expect(text.getText()).toEqual(AssetMovementWithEssentialsStub.asset.name);
     expect(text.getOffsetY()).toEqual(20);
 
-    component['speedsVisibleCalculated'] = true;
+    component["speedsVisibleCalculated"] = true;
     text = component.getTextStyleForName(AssetMovementWithEssentialsStub);
     expect(text.getText()).toEqual(
-      AssetMovementWithEssentialsStub.asset.name + '\n' +
-      AssetMovementWithEssentialsStub.assetMovement.movement.speed.toFixed(2) + ' kts'
+      AssetMovementWithEssentialsStub.asset.name +
+        "\n" +
+        AssetMovementWithEssentialsStub.assetMovement.movement.speed!.toFixed(
+          2,
+        ) +
+        " kts",
     );
     expect(text.getOffsetY()).toEqual(30);
 
-    component['namesVisibleCalculated'] = false;
+    component["namesVisibleCalculated"] = false;
     text = component.getTextStyleForName(AssetMovementWithEssentialsStub);
-    expect(text.getText()).toEqual(AssetMovementWithEssentialsStub.assetMovement.movement.speed.toFixed(2) + ' kts');
+    expect(text.getText()).toEqual(
+      AssetMovementWithEssentialsStub.assetMovement.movement.speed!.toFixed(2) +
+        " kts",
+    );
     expect(text.getOffsetY()).toEqual(20);
   });
 
-  it('should create feature from asset correctly', () => {
+  it("should create feature from asset correctly", () => {
     const { component } = setup();
 
-    const feature = component.createFeatureFromAsset(AssetMovementWithEssentialsStub);
+    const feature = component.createFeatureFromAsset(
+      AssetMovementWithEssentialsStub,
+    );
     expect(feature.getId()).toEqual(AssetMovementWithEssentialsStub.asset.id);
-    expect(feature.getGeometry().getCoordinates()).toEqual(fromLonLat([
-      AssetMovementWithEssentialsStub.assetMovement.movement.location.longitude,
-      AssetMovementWithEssentialsStub.assetMovement.movement.location.latitude
-    ]));
-    expect(feature.getStyle().getImage().getRotation()).toEqual(deg2rad(
-      AssetMovementWithEssentialsStub.assetMovement.movement.heading
-    ));
+    expect(feature.getGeometry()?.getCoordinates()).toEqual(
+      fromLonLat([
+        AssetMovementWithEssentialsStub.assetMovement.movement.location
+          .longitude,
+        AssetMovementWithEssentialsStub.assetMovement.movement.location
+          .latitude,
+      ]),
+    );
 
-    const textStyle = feature.getStyle().getText();
-    expect(textStyle.getText()).toEqual(AssetMovementWithEssentialsStub.assetMovement.movement.speed.toFixed(2) + ' kts');
-    expect(textStyle.getOffsetY()).toEqual(20);
+    const style = feature.getStyle() as Style;
+
+    expect(style.getImage()?.getRotation()).toEqual(
+      deg2rad(AssetMovementWithEssentialsStub.assetMovement.movement.heading),
+    );
+
+    const textStyle = style.getText();
+    expect(textStyle?.getText()).toEqual(
+      AssetMovementWithEssentialsStub.assetMovement.movement.speed!.toFixed(2) +
+        " kts",
+    );
+    expect(textStyle?.getOffsetY()).toEqual(20);
   });
 
-  it('should create feature from asset correctly', () => {
+  it("should create feature from asset correctly", () => {
     const { component } = setup();
 
-    const feature = component.createFeatureFromAsset(AssetMovementWithEssentialsStub);
-    const updatedAsset = { ...AssetMovementWithEssentialsStub,
-      assetMovement: { ...AssetMovementWithEssentialsStub.assetMovement,
+    const feature = component.createFeatureFromAsset(
+      AssetMovementWithEssentialsStub,
+    );
+    const updatedAsset = {
+      ...AssetMovementWithEssentialsStub,
+      assetMovement: {
+        ...AssetMovementWithEssentialsStub.assetMovement,
         movement: {
           ...AssetMovementWithEssentialsStub.assetMovement.movement,
           location: {
             ...AssetMovementWithEssentialsStub.assetMovement.movement.location,
-            longitude: 11.11
+            longitude: 11.11,
           },
-          heading: 2
-        }
-      }
+          heading: 2,
+        },
+      },
     };
-    component['speedsVisibleCalculated'] = false;
-    const updatedFeature = component.updateFeatureFromAsset(feature, updatedAsset);
-    component['namesWereVisibleLastRerender'] = component['namesVisibleCalculated'];
-    component['speedsWereVisibleLastRerender'] = component['speedsVisibleCalculated'];
+    component["speedsVisibleCalculated"] = false;
+    const updatedFeature = component.updateFeatureFromAsset(
+      feature,
+      updatedAsset,
+    );
+    component["namesWereVisibleLastRerender"] =
+      component["namesVisibleCalculated"];
+    component["speedsWereVisibleLastRerender"] =
+      component["speedsVisibleCalculated"];
 
     expect(updatedFeature.getId()).toEqual(feature.getId());
-    expect(updatedFeature.getGeometry().getCoordinates()).toEqual(fromLonLat([
-      updatedAsset.assetMovement.movement.location.longitude, updatedAsset.assetMovement.movement.location.latitude
-    ]));
-    expect(updatedFeature.getStyle().getImage().getRotation()).toEqual(deg2rad(updatedAsset.assetMovement.movement.heading));
 
-    component['namesVisibleCalculated'] = true;
-    const updatedFeatureWithName = component.updateFeatureFromAsset(updatedFeature, updatedAsset);
-    component['namesWereVisibleLastRerender'] = component['namesVisibleCalculated'];
-    component['speedsWereVisibleLastRerender'] = component['speedsVisibleCalculated'];
+    const featurePoint = (updatedFeature as Feature<Point>).getGeometry();
+
+    expect(featurePoint?.getCoordinates()).toEqual(
+      fromLonLat([
+        updatedAsset.assetMovement.movement.location.longitude,
+        updatedAsset.assetMovement.movement.location.latitude,
+      ]),
+    );
+    const updatedFeatureStyle = updatedFeature.getStyle() as Style;
+    expect(updatedFeatureStyle.getImage()?.getRotation()).toEqual(
+      deg2rad(updatedAsset.assetMovement.movement.heading),
+    );
+
+    component["namesVisibleCalculated"] = true;
+    const updatedFeatureWithName = component.updateFeatureFromAsset(
+      updatedFeature,
+      updatedAsset,
+    );
+    component["namesWereVisibleLastRerender"] =
+      component["namesVisibleCalculated"];
+    component["speedsWereVisibleLastRerender"] =
+      component["speedsVisibleCalculated"];
     expect(updatedFeatureWithName.getId()).toEqual(updatedFeature.getId());
-    expect(updatedFeatureWithName.getStyle().getText().getText()).toEqual(updatedAsset.asset.name);
+    const updatedAssetStyle = updatedFeatureWithName.getStyle() as Style;
+    expect(updatedAssetStyle.getText()?.getText()).toEqual(
+      updatedAsset.asset.name,
+    );
 
-    component['speedsVisibleCalculated'] = true;
-    const updatedFeatureWithSpeed = component.updateFeatureFromAsset(updatedFeatureWithName, updatedAsset);
-    component['namesWereVisibleLastRerender'] = component['namesVisibleCalculated'];
-    component['speedsWereVisibleLastRerender'] = component['speedsVisibleCalculated'];
-    expect(updatedFeatureWithSpeed.getId()).toEqual(updatedFeatureWithName.getId());
-    expect(updatedFeatureWithSpeed.getStyle().getText().getText())
-      .toEqual(updatedAsset.asset.name + '\n' + updatedAsset.assetMovement.movement.speed.toFixed(2) + ' kts');
+    component["speedsVisibleCalculated"] = true;
+    const updatedFeatureWithSpeed = component.updateFeatureFromAsset(
+      updatedFeatureWithName,
+      updatedAsset,
+    );
+    component["namesWereVisibleLastRerender"] =
+      component["namesVisibleCalculated"];
+    component["speedsWereVisibleLastRerender"] =
+      component["speedsVisibleCalculated"];
+    expect(updatedFeatureWithSpeed.getId()).toEqual(
+      updatedFeatureWithName.getId(),
+    );
 
-    const fasterAsset =  { ...updatedAsset,
-      assetMovement: { ...updatedAsset.assetMovement,
+    const updatedFeatureWithSpeedStyle =
+      updatedFeatureWithSpeed.getStyle() as Style;
+    expect(updatedFeatureWithSpeedStyle.getText()?.getText()).toEqual(
+      updatedAsset.asset.name +
+        "\n" +
+        updatedAsset.assetMovement.movement.speed!.toFixed(2) +
+        " kts",
+    );
+
+    const fasterAsset = {
+      ...updatedAsset,
+      assetMovement: {
+        ...updatedAsset.assetMovement,
         movement: {
           ...updatedAsset.assetMovement.movement,
-          speed: 12.7
-        }
-      }
+          speed: 12.7,
+        },
+      },
     };
-    const updatedFeatureWithExtraSpeed = component.updateFeatureFromAsset(updatedFeatureWithSpeed, fasterAsset);
-    component['namesWereVisibleLastRerender'] = component['namesVisibleCalculated'];
-    component['speedsWereVisibleLastRerender'] = component['speedsVisibleCalculated'];
-    expect(updatedFeatureWithExtraSpeed.getStyle().getText().getText())
-      .toEqual(fasterAsset.asset.name + '\n' + fasterAsset.assetMovement.movement.speed.toFixed(2) + ' kts');
+    const updatedFeatureWithExtraSpeed = component.updateFeatureFromAsset(
+      updatedFeatureWithSpeed,
+      fasterAsset,
+    );
+    component["namesWereVisibleLastRerender"] =
+      component["namesVisibleCalculated"];
+    component["speedsWereVisibleLastRerender"] =
+      component["speedsVisibleCalculated"];
+
+    const updatedExtra = updatedFeatureWithExtraSpeed.getStyle() as Style;
+    expect(updatedExtra.getText()?.getText()).toEqual(
+      fasterAsset.asset.name +
+        "\n" +
+        fasterAsset.assetMovement.movement.speed.toFixed(2) +
+        " kts",
+    );
   });
 
-  it('should init correctly', () => {
+  it("should init correctly", () => {
     const { component } = setup();
     component.map.addLayer = (layer) => {};
-    let registeredFunction = (event): void => {};
-    component.registerOnSelectFunction = (name, func) => registeredFunction = func;
+    let registeredFunction = (event: any): void => {};
+    component.registerOnSelectFunction = (name, func) =>
+      (registeredFunction = func);
     component.assets = [AssetMovementWithEssentialsStub];
-    const addLayerSpy = spyOn(component.map, 'addLayer');
+    const addLayerSpy = vi
+      .spyOn(component.map, "addLayer")
+      .mockReturnValue(undefined);
     expect(addLayerSpy).toHaveBeenCalledTimes(0);
     component.ngOnInit();
     expect(addLayerSpy).toHaveBeenCalledTimes(1);
-    const selectAssetSpy = spyOn(component, 'selectAsset');
+    const selectAssetSpy = vi
+      .spyOn(component, "selectAsset")
+      .mockReturnValue(undefined);
     expect(selectAssetSpy).toHaveBeenCalledTimes(0);
     registeredFunction({
-      type: 'select',
+      type: "select",
       selected: [{ id_: AssetMovementWithEssentialsStub.asset.id }],
-      deselected: []
+      deselected: [],
     });
     expect(selectAssetSpy).toHaveBeenCalledTimes(1);
-    expect(selectAssetSpy).toHaveBeenCalledWith(AssetMovementWithEssentialsStub.asset.id);
-    expect(component['vectorSource'].getFeatures().length).toEqual(1);
+    expect(selectAssetSpy).toHaveBeenCalledWith(
+      AssetMovementWithEssentialsStub.asset.id,
+    );
+    expect(component["vectorSource"].getFeatures().length).toEqual(1);
   });
 
-  it('should update correctly', () => {
+  it("should update correctly", () => {
     const { component } = setup();
     component.map.addLayer = (layer) => {};
     component.registerOnSelectFunction = (name, func) => {};
     component.ngOnInit();
 
     component.assets = [AssetMovementWithEssentialsStub];
-    expect(component['vectorSource'].getFeatures().length).toEqual(0);
+    expect(component["vectorSource"].getFeatures().length).toEqual(0);
     component.ngOnChanges();
-    expect(component['vectorSource'].getFeatures().length).toEqual(1);
-    const fastAsset = { ...AssetMovementWithEssentialsStub,
-      assetMovement: { ...AssetMovementWithEssentialsStub.assetMovement,
-        movement: { ...AssetMovementWithEssentialsStub.assetMovement.movement, speed: 12.7 }
-      }
+    expect(component["vectorSource"].getFeatures().length).toEqual(1);
+    const fastAsset = {
+      ...AssetMovementWithEssentialsStub,
+      assetMovement: {
+        ...AssetMovementWithEssentialsStub.assetMovement,
+        movement: {
+          ...AssetMovementWithEssentialsStub.assetMovement.movement,
+          speed: 12.7,
+        },
+      },
     };
     component.assets = [fastAsset];
-    expect(component['vectorSource'].getFeatures()[0].getStyle().getText().getText())
-      .toEqual(AssetMovementWithEssentialsStub.assetMovement.movement.speed.toFixed(2) + ' kts');
+    expect(
+      component["vectorSource"].getFeatures()[0].getStyle().getText().getText(),
+    ).toEqual(
+      AssetMovementWithEssentialsStub.assetMovement.movement.speed.toFixed(2) +
+        " kts",
+    );
     component.ngOnChanges();
-    expect(component['vectorSource'].getFeatures().length).toEqual(1);
-    expect(component['vectorSource'].getFeatures()[0].getStyle().getText().getText())
-      .toEqual(fastAsset.assetMovement.movement.speed.toFixed(2) + ' kts');
+    expect(component["vectorSource"].getFeatures().length).toEqual(1);
+    expect(
+      component["vectorSource"].getFeatures()[0].getStyle().getText().getText(),
+    ).toEqual(fastAsset.assetMovement.movement.speed.toFixed(2) + " kts");
   });
-
 });

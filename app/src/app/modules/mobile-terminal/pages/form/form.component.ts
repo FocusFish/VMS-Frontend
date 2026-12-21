@@ -6,6 +6,7 @@ import {
   ViewChild,
   AfterViewInit,
   ElementRef,
+  TemplateRef,
 } from "@angular/core";
 import { Store } from "@ngrx/store";
 import { Subscription, Observable, Subject } from "rxjs";
@@ -37,19 +38,19 @@ import { SaveUnmatchedMemberNumbersDialogComponent } from "@modules/mobile-termi
 import { Moment } from "moment-timezone";
 
 @Component({
-    selector: "mobile-terminal-edit-page",
-    templateUrl: "./form.component.html",
-    styleUrls: ["./form.component.scss"],
-    standalone: false
+  selector: "mobile-terminal-edit-page",
+  templateUrl: "./form.component.html",
+  styleUrls: ["./form.component.scss"],
+  standalone: false,
 })
 export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
-  @ViewChild("toolbox") toolbox;
+  @ViewChild("toolbox") toolbox: TemplateRef<any>;
   @ViewChild("channels") channels: ElementRef;
   constructor(
     private readonly store: Store<State>,
     private readonly viewContainerRef: ViewContainerRef,
     private readonly router: Router,
-    public dialog: MatDialog
+    public dialog: MatDialog,
   ) {}
 
   public createWithSerialNo: string | null;
@@ -62,17 +63,17 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
     memberNumber: number,
     dnid: number,
     channelId: string,
-    isSelf?: boolean
+    isSelf?: boolean,
   ) => void;
   public setMemberNumberAndDnidCombinationExists: (
     channelId: string,
-    dnidMemberNumberComboExists: boolean
+    dnidMemberNumberComboExists: boolean,
   ) => void;
   public getProposedMemberNumber: (dnid: number) => void;
-  public serialNumberExists$: Observable<boolean>;
+  public serialNumberExists$: Observable<boolean | null>;
   public memberNumberAndDnidCombinationExists$: Observable<
     Readonly<{
-      readonly [channelId: string]: boolean;
+      readonly [channelId: string]: boolean | null;
     }>
   >;
   public proposedMemberNumberForChannels: Readonly<{
@@ -114,18 +115,18 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
       });
 
     this.serialNumberExists$ = this.store.select(
-      MobileTerminalSelectors.getSerialNumberExists
+      MobileTerminalSelectors.getSerialNumberExists,
     );
 
     const validateSerialNoExistsFunction = validateSerialNoExistsFactory(
-      this.serialNumberExists$
+      this.serialNumberExists$,
     );
 
     this.memberNumberAndDnidCombinationExists$ = this.store.select(
-      MobileTerminalSelectors.getMemberNumberAndDnidCombinationExists
+      MobileTerminalSelectors.getMemberNumberAndDnidCombinationExists,
     );
     const memberNumberAndDnidExistsFunction = memberNumberAndDnidExistsFactory(
-      this.memberNumberAndDnidCombinationExists$
+      this.memberNumberAndDnidCombinationExists$,
     );
 
     this.store
@@ -143,9 +144,9 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
       .pipe(
         takeUntil(this.unmount$),
         skipWhile((mobileTerminal) => typeof mobileTerminal === "undefined"),
-        take(1)
+        take(1),
       )
-      .subscribe((mobileTerminal) => {
+      .subscribe((mobileTerminal: any) => {
         this.mobileTerminal = mobileTerminal;
         if (
           typeof this.mobileTerminal.plugin === "undefined" &&
@@ -158,7 +159,7 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
           };
         }
         this.mobileTerminalIsFetched = true;
-        this.mobileTerminal.channels.map((channel) => {
+        this.mobileTerminal.channels.map((channel: any) => {
           if (channel.pollChannel === true) {
             this.channelsAlreadyInUseBy.poll = channel.id;
           }
@@ -173,28 +174,30 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
         this.formValidator = createMobileTerminalFormValidator(
           this.mobileTerminal,
           validateSerialNoExistsFunction,
-          memberNumberAndDnidExistsFunction
+          memberNumberAndDnidExistsFunction,
         );
 
-        const channels = this.formValidator.get(["channels"]).value;
+        const channels = this.formValidator.get(["channels"])?.value;
         for (let i = 0; i < channels.length; i++) {
           if (
             this.channelsAlreadyInUseBy.poll !== null &&
             this.channelsAlreadyInUseBy.poll !== channels[i].id
           ) {
-            this.formValidator.get(["channels", i, "pollChannel"]).disable();
+            this.formValidator.get(["channels", i, "pollChannel"])?.disable();
           }
           if (
             this.channelsAlreadyInUseBy.config !== null &&
             this.channelsAlreadyInUseBy.config !== channels[i].id
           ) {
-            this.formValidator.get(["channels", i, "configChannel"]).disable();
+            this.formValidator.get(["channels", i, "configChannel"])?.disable();
           }
           if (
             this.channelsAlreadyInUseBy.default !== null &&
             this.channelsAlreadyInUseBy.default !== channels[i].id
           ) {
-            this.formValidator.get(["channels", i, "defaultChannel"]).disable();
+            this.formValidator
+              .get(["channels", i, "defaultChannel"])
+              ?.disable();
           }
         }
       });
@@ -205,10 +208,10 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
         if (typeof plugins !== "undefined") {
           // Only show INMARSAT_C at this time.
           this.plugins = plugins.filter(
-            (plugin) => plugin.pluginSatelliteType === "INMARSAT_C"
+            (plugin) => plugin.pluginSatelliteType === "INMARSAT_C",
           );
           const basePlugin = this.plugins.find(
-            (plugin) => plugin.pluginSatelliteType === "INMARSAT_C"
+            (plugin) => plugin.pluginSatelliteType === "INMARSAT_C",
           );
 
           if (typeof this.mobileTerminal !== "undefined") {
@@ -225,11 +228,11 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
               this.formValidator = createMobileTerminalFormValidator(
                 this.mobileTerminal,
                 validateSerialNoExistsFunction,
-                memberNumberAndDnidExistsFunction
+                memberNumberAndDnidExistsFunction,
               );
             }
           } else {
-            this.initialPlugin = basePlugin;
+            this.initialPlugin = basePlugin!;
           }
           this.mobileTerminalPluginsFetched = true;
         }
@@ -256,19 +259,19 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
           }
           this.mobileTerminal = {
             ...this.mobileTerminal,
-            serialNo: this.createWithSerialNo,
+            serialNo: this.createWithSerialNo!,
           };
           this.formValidator = createMobileTerminalFormValidator(
             this.mobileTerminal,
             validateSerialNoExistsFunction,
-            memberNumberAndDnidExistsFunction
+            memberNumberAndDnidExistsFunction,
           );
         }
       });
     this.store
       .select(AssetSelectors.getAssetByUrl)
       .pipe(takeUntil(this.unmount$))
-      .subscribe((asset) => {
+      .subscribe((asset: any) => {
         this.selectedAsset = asset;
       });
   }
@@ -276,11 +279,11 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
   mapDispatchToProps() {
     this.save = (saveComment: string) => {
       const channelsById = this.mobileTerminal.channels.reduce(
-        (channels, channel) => {
+        (channels: any, channel) => {
           channels[channel.id] = channel;
           return channels;
         },
-        {}
+        {},
       );
       this.store.dispatch(
         MobileTerminalActions.saveMobileTerminal({
@@ -292,19 +295,19 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
             serialNo: this.formValidator.value.essentailFields.serialNo,
             eastAtlanticOceanRegion:
               this.formValidator.value.essentailFields.selectedOceanRegions.includes(
-                "East Atlantic"
+                "East Atlantic",
               ),
             indianOceanRegion:
               this.formValidator.value.essentailFields.selectedOceanRegions.includes(
-                "Indian"
+                "Indian",
               ),
             pacificOceanRegion:
               this.formValidator.value.essentailFields.selectedOceanRegions.includes(
-                "Pacific"
+                "Pacific",
               ),
             westAtlanticOceanRegion:
               this.formValidator.value.essentailFields.selectedOceanRegions.includes(
-                "West Atlantic"
+                "West Atlantic",
               ),
             transceiverType:
               this.formValidator.value.essentailFields.transceiverType,
@@ -328,14 +331,14 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
               this.formValidator.value.mobileTerminalFields.installDate === null
                 ? null
                 : this.formValidator.value.mobileTerminalFields.installDate.format(
-                    "x"
+                    "x",
                   ),
             uninstallDate:
               this.formValidator.value.mobileTerminalFields.uninstallDate ===
               null
                 ? null
                 : this.formValidator.value.mobileTerminalFields.uninstallDate.format(
-                    "x"
+                    "x",
                   ),
             installedBy:
               this.formValidator.value.mobileTerminalFields.installedBy,
@@ -343,9 +346,9 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
               typeof this.mobileTerminal.assetId !== "undefined"
                 ? this.mobileTerminal.assetId
                 : this.selectedAsset
-                ? this.selectedAsset.id
-                : null,
-            channels: this.formValidator.value.channels.map((channel) => {
+                  ? this.selectedAsset.id
+                  : "",
+            channels: this.formValidator.value.channels.map((channel: any) => {
               const fixedChannel = {
                 ...channel,
                 startDate:
@@ -391,18 +394,18 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
               }
             }),
           },
-        })
+        }),
       );
     };
     this.serialNumberExists = (serialNumber: string, isSelf?: boolean) =>
       this.store.dispatch(
-        MobileTerminalActions.getSerialNumberExists({ serialNumber, isSelf })
+        MobileTerminalActions.getSerialNumberExists({ serialNumber, isSelf }),
       );
     this.memberNumberAndDnidCombinationExists = (
       memberNumber: number,
       dnid: number,
       channelId: string,
-      isSelf?: boolean
+      isSelf?: boolean,
     ) => {
       if (typeof memberNumber !== "number" || typeof dnid !== "number") {
         return false;
@@ -413,22 +416,22 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
           dnid,
           channelId,
           isSelf,
-        })
+        }),
       );
     };
     this.setMemberNumberAndDnidCombinationExists = (
       channelId: string,
-      dnidMemberNumberComboExists: boolean
+      dnidMemberNumberComboExists: boolean,
     ) =>
       this.store.dispatch(
         MobileTerminalActions.setMemberNumberAndDnidCombinationExists({
           channelId,
           dnidMemberNumberComboExists,
-        })
+        }),
       );
     this.getProposedMemberNumber = (dnid: number) =>
       this.store.dispatch(
-        MobileTerminalActions.getProposedMemberNumber({ dnid })
+        MobileTerminalActions.getProposedMemberNumber({ dnid }),
       );
   }
 
@@ -447,8 +450,8 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
 
   confirmSave() {
     const formChannels = this.formValidator.value.channels;
-    const seen = {};
-    const channelsWithUniqueChannelNr = formChannels.filter((channel) => {
+    const seen: { [key: number]: any } = {};
+    const channelsWithUniqueChannelNr = formChannels.filter((channel: any) => {
       return typeof seen[channel.memberNumber] !== "undefined"
         ? false
         : (seen[channel.memberNumber] = true);
@@ -461,7 +464,7 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
     ) {
       const dialogRef = this.dialog.open(
         SaveUnmatchedMemberNumbersDialogComponent,
-        { panelClass: "dialog-without-padding" }
+        { panelClass: "dialog-without-padding" },
       );
 
       dialogRef.afterClosed().subscribe((accepted) => {
@@ -498,33 +501,33 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
     addChannelToFormValidator(
       this.formValidator,
       memberNumberAndDnidExistsFactory(
-        this.memberNumberAndDnidCombinationExists$
-      )
+        this.memberNumberAndDnidCombinationExists$,
+      ),
     );
 
     const lastAddedChannelIndex =
-      this.formValidator.get(["channels"]).value.length - 1;
+      this.formValidator.get(["channels"])?.value.length - 1;
     if (this.channelsAlreadyInUseBy.poll !== null) {
       this.formValidator
         .get(["channels", lastAddedChannelIndex, "pollChannel"])
-        .disable();
+        ?.disable();
     }
     if (this.channelsAlreadyInUseBy.config !== null) {
       this.formValidator
         .get(["channels", lastAddedChannelIndex, "configChannel"])
-        .disable();
+        ?.disable();
     }
     if (this.channelsAlreadyInUseBy.default !== null) {
       this.formValidator
         .get(["channels", lastAddedChannelIndex, "defaultChannel"])
-        .disable();
+        ?.disable();
     }
 
     this.setCurrentChannelOpened(lastAddedChannelIndex);
 
     const observer = new MutationObserver((mutations, mutationObserver) => {
       const newChannel = this.channels.nativeElement.children.item(
-        lastAddedChannelIndex
+        lastAddedChannelIndex,
       );
       if (newChannel !== null) {
         newChannel.scrollIntoView({ behavior: "smooth" });
@@ -567,8 +570,8 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   getErrors(path: string[]): Array<{ errorType: string; error: string }> {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors
       ? []
       : Object.keys(errors).map((errorType) => ({
           errorType,
@@ -591,7 +594,9 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   getErrorMessages(path: string[]): string[] {
-    return this.getErrors(path).map((error) => this.errorMessage(error));
+    return this.getErrors(path)
+      .map((error) => this.errorMessage(error))
+      .filter((error) => error !== null);
   }
 
   serialNumberExistsForForm() {
@@ -603,7 +608,7 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     this.formValidator
       .get(["essentailFields", "serialNo"])
-      .updateValueAndValidity({ onlySelf: true });
+      ?.updateValueAndValidity({ onlySelf: true });
   }
 
   proposeMemberNumber(channel: MobileTerminalTypes.Channel) {
@@ -614,7 +619,7 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
 
   checkIfMemberNumberAndDnidExists(
     channel: MobileTerminalTypes.Channel,
-    channelNr: number
+    channelNr: number,
   ) {
     const channels = this.formValidator.controls.channels?.value.slice();
 
@@ -628,12 +633,12 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
           this.setMemberNumberAndDnidCombinationExists(channel.id, true);
           return true;
         }
-      }
+      },
     );
 
     if (!foundLocalMatchInForm) {
       const mtChannel = this.mobileTerminal.channels.find(
-        (mbtChannel) => mbtChannel.id === channel.id
+        (mbtChannel) => mbtChannel.id === channel.id,
       );
       if (
         typeof mtChannel !== "undefined" &&
@@ -644,13 +649,13 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
           channel.memberNumber,
           channel.dnid,
           channel.id,
-          true
+          true,
         );
       } else {
         this.memberNumberAndDnidCombinationExists(
           channel.memberNumber,
           channel.dnid,
-          channel.id
+          channel.id,
         );
       }
     }
@@ -658,17 +663,17 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
     ["memberNumber", "dnid"].map((field) =>
       this.formValidator
         .get(["channels", channelNr, field])
-        .updateValueAndValidity({ onlySelf: true })
+        ?.updateValueAndValidity({ onlySelf: true }),
     );
   }
 
   updateValue(path: string[], value: any) {
     const formControl = this.formValidator.get(path);
-    formControl.setValue(value);
+    formControl?.setValue(value);
   }
 
-  updateChannelInUse(event, channelNr: number, field: string) {
-    const channels = this.formValidator.get(["channels"]).value;
+  updateChannelInUse(event: any, channelNr: number, field: string) {
+    const channels = this.formValidator.get(["channels"])?.value;
     if (field === "pollChannel") {
       this.channelsAlreadyInUseBy.poll = channels[channelNr].id;
     } else if (field === "configChannel") {
@@ -677,12 +682,12 @@ export class FormPageComponent implements OnInit, OnDestroy, AfterViewInit {
       this.channelsAlreadyInUseBy.default = channels[channelNr].id;
     }
 
-    channels.map((channel, i) => {
+    channels.map((channel: any, i: number) => {
       if (i !== channelNr) {
         if (event.checked) {
-          this.formValidator.get(["channels", i, field]).disable();
+          this.formValidator.get(["channels", i, field])?.disable();
         } else {
-          this.formValidator.get(["channels", i, field]).enable();
+          this.formValidator.get(["channels", i, field])?.enable();
         }
       }
     });

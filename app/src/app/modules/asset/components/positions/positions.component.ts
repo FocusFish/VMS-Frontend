@@ -11,6 +11,7 @@ import { AssetTypes } from "@data/asset";
 
 // @ts-ignore
 import moment from "moment-timezone";
+import { OceanRegionTranslationKeys } from "@data/asset/asset.types";
 
 type ExtendedMovement = Readonly<
   AssetTypes.Movement & {
@@ -64,7 +65,9 @@ export class PositionsComponent implements OnChanges {
           typeof position.speed === "number" ? position.speed.toFixed(2) : "",
         sourceSatelliteId: position.sourceSatelliteId,
         oceanRegion:
-          AssetTypes.OceanRegionTranslation[position.sourceSatelliteId],
+          AssetTypes.OceanRegionTranslation[
+            position.sourceSatelliteId as OceanRegionTranslationKeys
+          ],
         source: position.source,
       }));
       this.sortData({ active: "timestamp", direction: "desc" });
@@ -96,13 +99,13 @@ export class PositionsComponent implements OnChanges {
             isAsc,
           );
         case "speed":
-          return compareTableSortNumber(a.speed, b.speed, isAsc);
+          return compareTableSortNumber(a.speed!, b.speed!, isAsc);
         case "heading":
           return compareTableSortNumber(a.heading, b.heading, isAsc);
         case "oceanRegion":
           return compareTableSortString(a.oceanRegion, b.oceanRegion, isAsc);
         case "status":
-          return compareTableSortString(a.status, b.status, isAsc);
+          return compareTableSortString(a.status!, b.status!, isAsc);
         case "source":
           return compareTableSortString(a.source, b.source, isAsc);
         default:
@@ -123,7 +126,9 @@ export class PositionsComponent implements OnChanges {
         typeof position.speed === "number" ? position.speed.toFixed(2) : "",
       sourceSatelliteId: position.sourceSatelliteId,
       oceanRegion:
-        AssetTypes.OceanRegionTranslation[position.sourceSatelliteId],
+        AssetTypes.OceanRegionTranslation[
+          position.sourceSatelliteId as OceanRegionTranslationKeys
+        ],
       source: position.source,
     }));
     let csv = this.assetName + "\r\n";
@@ -134,10 +139,10 @@ export class PositionsComponent implements OnChanges {
 
     csv =
       csv +
-      positionsForCSV.reduce((acc, pos, mtIndex) => {
+      positionsForCSV.reduce((acc: any, pos: any, mtIndex) => {
         return (
           acc +
-          this.displayedColumns.reduce((csvRow, column, index) => {
+          this.displayedColumns.reduce((csvRow: any, column: any, index) => {
             return (
               csvRow +
               (typeof pos[column] !== "undefined" ? pos[column] : "") +

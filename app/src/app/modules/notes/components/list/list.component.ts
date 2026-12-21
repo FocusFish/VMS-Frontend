@@ -9,11 +9,11 @@ import { DeleteNoteDialogDialogComponent } from "@modules/notes/components/delet
 type FormattedNote = NotesTypes.Note & { createdOnFormatted: string };
 
 @Component({
-    selector: "notes-list",
-    templateUrl: "./list.component.html",
-    styleUrls: ["./list.component.scss"],
-    encapsulation: ViewEncapsulation.None,
-    standalone: false
+  selector: "notes-list",
+  templateUrl: "./list.component.html",
+  styleUrls: ["./list.component.scss"],
+  encapsulation: ViewEncapsulation.None,
+  standalone: false,
 })
 export class ListComponent implements OnChanges {
   @Input() notes: ReadonlyArray<NotesTypes.Note>;
@@ -28,8 +28,8 @@ export class ListComponent implements OnChanges {
   }>;
 
   public searchString = "";
-  public filteredNotes: ReadonlyArray<FormattedNote>;
-  public notesInEditMode = [];
+  public filteredNotes: ReadonlyArray<FormattedNote> = [];
+  public notesInEditMode: string[] = [];
 
   constructor(public dialog: MatDialog) {}
 
@@ -57,7 +57,7 @@ export class ListComponent implements OnChanges {
     this.filteredNotes = this.formattedNotes
       .filter(
         (note) =>
-          note.searchableString.indexOf(this.searchString.toLowerCase()) !== -1
+          note.searchableString.indexOf(this.searchString.toLowerCase()) !== -1,
       )
       .map((note) => note.note);
   }
@@ -66,7 +66,7 @@ export class ListComponent implements OnChanges {
     this.filteredNotes = this.formattedNotes
       .filter(
         (note) =>
-          note.searchableString.indexOf(searchString.toLowerCase()) !== -1
+          note.searchableString.indexOf(searchString.toLowerCase()) !== -1,
       )
       .map((note) => note.note);
   }
@@ -85,7 +85,7 @@ export class ListComponent implements OnChanges {
   public cancelEditNote = (noteId: string) => () => {
     if (this.notesInEditMode.includes(noteId)) {
       this.notesInEditMode = this.notesInEditMode.filter(
-        (iNoteId) => iNoteId !== noteId
+        (iNoteId) => iNoteId !== noteId,
       );
     }
   };

@@ -1,19 +1,18 @@
-import { Component, Input, OnChanges, OnDestroy } from '@angular/core';
-import { MapLayersTypes } from '@data/map-layers';
-import { environment } from '@src/environments/environment';
+import { Component, Input, OnChanges, OnDestroy } from "@angular/core";
+import { MapLayersTypes } from "@data/map-layers";
+import { environment } from "@src/environments/environment";
 
-import Map from 'ol/Map';
-import TileLayer from 'ol/layer/Tile';
-import { XYZ } from 'ol/source';
-import TileWMS from 'ol/source/TileWMS';
+import Map from "ol/Map";
+import TileLayer from "ol/layer/Tile";
+import { XYZ } from "ol/source";
+import TileWMS from "ol/source/TileWMS";
 
 @Component({
-    selector: 'map-layers',
-    template: '',
-    standalone: false
+  selector: "map-layers",
+  template: "",
+  standalone: false,
 })
 export class MapLayersComponent implements OnChanges, OnDestroy {
-
   @Input() map: Map;
   @Input() authToken: string;
   @Input() activeMapLayers: Array<string>;
@@ -21,12 +20,12 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
   @Input() cascadedLayers: Array<MapLayersTypes.CascadedLayer>;
   @Input() menuActive: boolean;
 
-  private readonly layers: { [layerName: string]: TileLayer} = {};
+  private readonly layers: { [layerName: string]: TileLayer } = {};
 
   ngOnChanges() {
     // Remove layers that are no longer active
-    Object.keys(this.layers).map(layerName => {
-      if(!this.activeMapLayers.includes(layerName)) {
+    Object.keys(this.layers).map((layerName) => {
+      if (!this.activeMapLayers.includes(layerName)) {
         this.map.removeLayer(this.layers[layerName]);
         delete this.layers[layerName];
       }
@@ -34,16 +33,25 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
 
     // Add layers
     this.activeMapLayers.map((layerName) => {
-      if(typeof this.layers[layerName] === 'undefined') {
-        if(layerName === 'openstreetmap') {
+      if (typeof this.layers[layerName] === "undefined") {
+        if (layerName === "openstreetmap") {
           this.addOpenStreetMapLayer();
         } else {
-          const mapLayer = this.mapLayers.find((currentMapLayer) => currentMapLayer.typeName === layerName);
+          const mapLayer = this.mapLayers.find(
+            (currentMapLayer) => currentMapLayer.typeName === layerName,
+          );
           if (mapLayer !== undefined) {
-            this.addTileLayer(layerName, mapLayer.geoName, mapLayer.style, mapLayer.cqlFilter);
+            this.addTileLayer(
+              layerName,
+              mapLayer.geoName,
+              mapLayer.style,
+              mapLayer.cqlFilter,
+            );
           } else {
-            const mapLayer = this.cascadedLayers.find((currentMapLayer) => currentMapLayer.name === layerName);
-            this.addTileLayer(layerName, mapLayer.name);
+            const mapLayer = this.cascadedLayers.find(
+              (currentMapLayer) => currentMapLayer.name === layerName,
+            );
+            this.addTileLayer(layerName, mapLayer!.name);
           }
         }
       }
@@ -51,24 +59,29 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    Object.keys(this.layers).map(layerName => {
+    Object.keys(this.layers).map((layerName) => {
       this.map.removeLayer(this.layers[layerName]);
       delete this.layers[layerName];
     });
   }
 
-  addTileLayer(layerName: string, geoName: string, style?: string, filter?: string) {
+  addTileLayer(
+    layerName: string,
+    geoName: string,
+    style?: string,
+    filter?: string,
+  ) {
     const authToken = this.authToken;
-    const customTileLoaderFunction = (imageTile, src) => {
+    const customTileLoaderFunction = (imageTile: any, src: any) => {
       const xhr = new XMLHttpRequest();
-      xhr.open('GET', src, true);
+      xhr.open("GET", src, true);
       xhr.withCredentials = true;
-      xhr.setRequestHeader('Authorization', authToken);
-      xhr.responseType = 'arraybuffer';
-      xhr.onload = function() {
+      xhr.setRequestHeader("Authorization", authToken);
+      xhr.responseType = "arraybuffer";
+      xhr.onload = function () {
         const img = imageTile.getImage();
-        img.crossOrigin = 'anonymous';
-        if (typeof window.btoa === 'function') {
+        img.crossOrigin = "anonymous";
+        if (typeof window.btoa === "function") {
           if (this.status === 200) {
             const uInt8Array = new Uint8Array(this.response);
             let i = uInt8Array.length;
@@ -76,10 +89,10 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
             while (i--) {
               binaryString[i] = String.fromCharCode(uInt8Array[i]);
             }
-            const data = binaryString.join('');
-            const type = xhr.getResponseHeader('content-type');
-            if (type.indexOf('image') === 0) {
-              img.src = 'data:' + type + ';base64,' + window.btoa(data);
+            const data = binaryString.join("");
+            const type = xhr.getResponseHeader("content-type");
+            if (type?.indexOf("image") === 0) {
+              img.src = "data:" + type + ";base64," + window.btoa(data);
             }
           }
         } else {
@@ -88,7 +101,7 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
       };
       xhr.onerror = () => {
         const img = imageTile.getImage();
-        img.src = '';
+        img.src = "";
       };
       xhr.send();
     };
@@ -96,18 +109,18 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
     const layer = new TileLayer({
       zIndex: 5,
       source: new TileWMS({
-        url: environment.baseGeoUrl + 'wms',
+        url: environment.baseGeoUrl + "wms",
         params: {
           LAYERS: geoName,
           TILED: true,
           STYLES: style,
-          cql_filter: filter
+          cql_filter: filter,
         },
         tileLoadFunction: customTileLoaderFunction,
-        serverType: 'geoserver',
+        serverType: "geoserver",
         // Countries have transparency, so do not fade tiles:
-        transition: 0
-      })
+        transition: 0,
+      }),
     });
     this.layers[layerName] = layer;
     this.map.addLayer(layer);
@@ -116,11 +129,11 @@ export class MapLayersComponent implements OnChanges, OnDestroy {
   addOpenStreetMapLayer() {
     const layer = new TileLayer({
       source: new XYZ({
-        url: 'https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        crossOrigin: 'anonymous'
-      })
-    })
-    this.layers['openstreetmap'] = layer;
+        url: "https://{a-c}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        crossOrigin: "anonymous",
+      }),
+    });
+    this.layers["openstreetmap"] = layer;
     this.map.addLayer(layer);
   }
 }

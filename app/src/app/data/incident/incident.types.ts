@@ -23,6 +23,20 @@ export const StatusTranslations = {
   RECEIVING_AIS_POSITIONS: $localize`:@@ts-issue-status-recieving-ais-positioins:Recieving AIS`,
 };
 
+export type StatusTranslationKeys =
+  | "POLL_FAILED"
+  | "ATTEMPTED_CONTACT"
+  | "MANUAL_POSITION_MODE"
+  | "PARKED"
+  | "TECHNICAL_ISSUE"
+  | "RESOLVED"
+  | "INCIDENT_CREATED"
+  | "MANUAL_POSITION_LATE"
+  | "RECEIVING_VMS_POSITIONS"
+  | "NOT_RECEIVING_VMS_POSITIONS"
+  | "OVERDUE"
+  | "RECEIVING_AIS_POSITIONS";
+
 export enum AssetNotSendingStatuses {
   INCIDENT_CREATED = "INCIDENT_CREATED",
   ATTEMPTED_CONTACT = "ATTEMPTED_CONTACT",
@@ -79,6 +93,9 @@ export const IncidentTypesTranslations = {
   PARKED: $localize`:@@ts-issue-type-parked:Parked`,
   MANUAL_POSITION_MODE: $localize`:@@ts-issue-type-manual-position-mode:Manual position`,
 };
+
+export type IncidentTypesTranslationsKeys =
+  keyof typeof IncidentTypesTranslations;
 
 export const IncidentTypesInverted = Object.entries(IncidentTypes).reduce(
   (acc, [a, b]) => ({ ...acc, [b]: a }),
@@ -190,7 +207,7 @@ export type IncidentLogs = Readonly<{
 }>;
 
 export type State = Readonly<{
-  selectedIncidentId: number;
+  selectedIncidentId: number | null;
   incidents: {
     readonly [incidentId: number]: Incident;
   };

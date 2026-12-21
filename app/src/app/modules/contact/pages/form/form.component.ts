@@ -1,25 +1,24 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
-import { UntypedFormGroup, FormControl } from '@angular/forms';
+import { Component, OnInit, OnDestroy } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { Subject } from "rxjs";
+import { take, takeUntil } from "rxjs/operators";
+import { UntypedFormGroup, FormControl } from "@angular/forms";
 
-import { State } from '@app/app-reducer';
-import { AssetActions, AssetSelectors, AssetTypes } from '@data/asset';
-import { ContactActions, ContactTypes, ContactSelectors } from '@data/contact';
-import { RouterTypes, RouterSelectors } from '@data/router';
-import { createContactFormValidator } from './form-validator';
-import { errorMessage } from '@app/helpers/validators/error-messages';
+import { State } from "@app/app-reducer";
+import { AssetActions, AssetSelectors, AssetTypes } from "@data/asset";
+import { ContactActions, ContactTypes, ContactSelectors } from "@data/contact";
+import { RouterTypes, RouterSelectors } from "@data/router";
+import { createContactFormValidator } from "./form-validator";
+import { errorMessage } from "@app/helpers/validators/error-messages";
 
 @Component({
-    selector: 'contact-edit-page',
-    templateUrl: './form.component.html',
-    styleUrls: ['./form.component.scss'],
-    standalone: false
+  selector: "contact-edit-page",
+  templateUrl: "./form.component.html",
+  styleUrls: ["./form.component.scss"],
+  standalone: false,
 })
 export class FormPageComponent implements OnInit, OnDestroy {
-
-  constructor(private readonly store: Store<State>) { }
+  constructor(private readonly store: Store<State>) {}
 
   public contact = {} as ContactTypes.Contact;
   public save: () => void;
@@ -29,22 +28,31 @@ export class FormPageComponent implements OnInit, OnDestroy {
   public selectedAsset: AssetTypes.Asset;
 
   mapStateToProps() {
-    this.store.select(ContactSelectors.getContactByUrl).pipe(takeUntil(this.unmount$)).subscribe((contact) => {
-      if(typeof contact !== 'undefined') {
-        this.contact = contact;
-      }
-      this.formValidator = createContactFormValidator(this.contact);
-    });
-    this.store.select(RouterSelectors.getMergedRoute).pipe(take(1)).subscribe(mergedRoute => {
-      this.mergedRoute = mergedRoute;
-      if(typeof this.mergedRoute.params.assetId !== 'undefined') {
-        this.store.dispatch(AssetActions.getSelectedAsset());
-      }
-    });
+    this.store
+      .select(ContactSelectors.getContactByUrl)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((contact) => {
+        if (typeof contact !== "undefined") {
+          this.contact = contact;
+        }
+        this.formValidator = createContactFormValidator(this.contact);
+      });
+    this.store
+      .select(RouterSelectors.getMergedRoute)
+      .pipe(take(1))
+      .subscribe((mergedRoute) => {
+        this.mergedRoute = mergedRoute;
+        if (typeof this.mergedRoute.params.assetId !== "undefined") {
+          this.store.dispatch(AssetActions.getSelectedAsset());
+        }
+      });
 
-    this.store.select(AssetSelectors.getAssetByUrl).pipe(takeUntil(this.unmount$)).subscribe(selectedAsset => {
-      this.selectedAsset = selectedAsset;
-    });
+    this.store
+      .select(AssetSelectors.getAssetByUrl)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((selectedAsset: any) => {
+        this.selectedAsset = selectedAsset;
+      });
   }
 
   mapDispatchToProps() {
@@ -65,10 +73,17 @@ export class FormPageComponent implements OnInit, OnDestroy {
         owner: this.formValidator.value.other.owner,
         source: this.formValidator.value.other.source,
       };
-      if(typeof this.selectedAsset === 'undefined' || this.selectedAsset === null) {
+      if (
+        typeof this.selectedAsset === "undefined" ||
+        this.selectedAsset === null
+      ) {
         this.store.dispatch(ContactActions.saveContact({ contact }));
       } else {
-        this.store.dispatch(ContactActions.saveContact({ contact: { ...contact, assetId: this.selectedAsset.id } }));
+        this.store.dispatch(
+          ContactActions.saveContact({
+            contact: { ...contact, assetId: this.selectedAsset.id },
+          }),
+        );
       }
     };
   }
@@ -86,16 +101,16 @@ export class FormPageComponent implements OnInit, OnDestroy {
   }
 
   isCreate() {
-    return typeof this.mergedRoute.params.contactId === 'undefined';
+    return typeof this.mergedRoute.params.contactId === "undefined";
   }
 
   isFormReady() {
-    return typeof this.formValidator !== 'undefined';
+    return typeof this.formValidator !== "undefined";
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {
@@ -103,6 +118,6 @@ export class FormPageComponent implements OnInit, OnDestroy {
   }
 
   toggleOwner() {
-    return this.contact = { ...this.contact, owner: !this.contact.owner };
+    return (this.contact = { ...this.contact, owner: !this.contact.owner });
   }
 }

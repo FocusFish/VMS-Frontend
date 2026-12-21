@@ -1,93 +1,103 @@
-import { Component, Input, OnInit, OnDestroy, OnChanges } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { AssetTypes, AssetActions, AssetSelectors } from '@data/asset';
-import { deg2rad, intToRGB, hashCode } from '@app/helpers/helpers';
-import getContryISO2 from 'country-iso-3-to-2';
+import { Component, Input, OnInit, OnDestroy, OnChanges } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { AssetTypes, AssetActions, AssetSelectors } from "@data/asset";
+import { deg2rad, intToRGB, hashCode } from "@app/helpers/helpers";
+import getContryISO2 from "country-iso-3-to-2";
 
-import Map from 'ol/Map';
-import { Style, Icon } from 'ol/style.js';
-import VectorLayer from 'ol/layer/Vector';
-import VectorSource from 'ol/source/Vector';
-import Feature from 'ol/Feature';
-import Point from 'ol/geom/Point';
-import { fromLonLat } from 'ol/proj';
+import Map from "ol/Map";
+import { Style, Icon } from "ol/style.js";
+import VectorLayer from "ol/layer/Vector";
+import VectorSource from "ol/source/Vector";
+import Feature from "ol/Feature";
+import Point from "ol/geom/Point";
+import { fromLonLat } from "ol/proj";
 
 @Component({
-    selector: 'map-flagstates',
-    template: '',
-    standalone: false
+  selector: "map-flagstates",
+  template: "",
+  standalone: false,
 })
 export class FlagstatesComponent implements OnInit, OnDestroy, OnChanges {
-
   @Input() assets: Array<AssetTypes.AssetMovementWithAsset>;
   @Input() map: Map;
   @Input() selectAsset: (assetId: string) => void;
-  @Input() registerOnSelectFunction: (key: string, selectFunction: (event) => void) => void;
+  @Input() registerOnSelectFunction: (
+    key: string,
+    selectFunction: (event: any) => void,
+  ) => void;
   @Input() unregisterOnSelectFunction: (key: string) => void;
 
   private vectorSource: VectorSource;
   private vectorLayer: VectorLayer;
-  private readonly layerTitle = 'Flagstate Layer';
+  private readonly layerTitle = "Flagstate Layer";
   private readonly flagCanvasByCountry: any = {};
   private renderedAssetIds: Array<string> = [];
 
   ngOnInit() {
     this.vectorSource = new VectorSource();
     this.vectorLayer = new VectorLayer({
-      title: this.layerTitle,
       source: this.vectorSource,
       zIndex: 21,
-      renderBuffer: 200
+      renderBuffer: 200,
     });
     this.map.addLayer(this.vectorLayer);
     // You should be able to click on the flag to select the asset (ship).
     this.registerOnSelectFunction(this.layerTitle, (event) => {
       if (
-        typeof event.selected[0] !== 'undefined' &&
-        typeof event.selected[0].id_ !== 'undefined' &&
+        typeof event.selected[0] !== "undefined" &&
+        typeof event.selected[0].id_ !== "undefined" &&
         this.vectorSource.getFeatureById(event.selected[0].id_) !== null
       ) {
         this.selectAsset(event.selected[0].id_.substring(5));
       }
     });
-    this.vectorSource.addFeatures(this.assets.reduce((features, asset) => {
-      if (typeof asset.asset !== 'undefined' && asset.asset.flagStateCode !== 'UNK') {
-        const flagFeature = this.createFeatureFromAsset(asset);
-        if(flagFeature !== false) {
-          this.renderedAssetIds.push(asset.asset.id);
-          features.push(flagFeature);
+    this.vectorSource.addFeatures(
+      this.assets.reduce((features: any[], asset) => {
+        if (
+          typeof asset.asset !== "undefined" &&
+          asset.asset.flagStateCode !== "UNK"
+        ) {
+          const flagFeature = this.createFeatureFromAsset(asset);
+          if (flagFeature !== false) {
+            this.renderedAssetIds.push(asset.asset.id);
+            features.push(flagFeature);
+          }
         }
-      }
-      return features;
-    }, []));
+        return features;
+      }, []),
+    );
 
-    this.vectorLayer.getSource().changed();
+    this.vectorLayer.getSource()?.changed();
   }
 
   ngOnChanges() {
     // ngOnChange runs before ngOnInit when component mounts, we don't want to run this code then, only on updates.
-    if (typeof this.vectorSource !== 'undefined') {
-      const newRenderedAssetIds = [];
+    if (typeof this.vectorSource !== "undefined") {
+      const newRenderedAssetIds: string[] = [];
       this.renderedAssetIds.map((assetId) => {
-        if(!this.assets.find((asset) => asset.assetMovement.asset === assetId)) {
+        if (
+          !this.assets.find((asset) => asset.assetMovement.asset === assetId)
+        ) {
           this.removeFeature(assetId);
         } else {
           newRenderedAssetIds.push(assetId);
         }
       });
       this.vectorSource.addFeatures(
-        this.assets.reduce((acc, asset) => {
-          if(typeof asset.asset !== 'undefined') {
-            const assetFeature = this.vectorSource.getFeatureById('flag_' + asset.asset.id);
+        this.assets.reduce((acc: any[], asset) => {
+          if (typeof asset.asset !== "undefined") {
+            const assetFeature = this.vectorSource.getFeatureById(
+              "flag_" + asset.asset.id,
+            );
             if (assetFeature !== null) {
-              if(newRenderedAssetIds.indexOf(asset.asset.id) === -1) {
+              if (newRenderedAssetIds.indexOf(asset.asset.id) === -1) {
                 newRenderedAssetIds.push(asset.asset.id);
               }
               this.updateFeatureFromAsset(assetFeature, asset.assetMovement);
-            } else if (asset.asset.flagStateCode !== 'UNK') {
+            } else if (asset.asset.flagStateCode !== "UNK") {
               const flagFeature = this.createFeatureFromAsset(asset);
-              if(flagFeature !== false) {
-                if(newRenderedAssetIds.indexOf(asset.asset.id) === -1) {
+              if (flagFeature !== false) {
+                if (newRenderedAssetIds.indexOf(asset.asset.id) === -1) {
                   newRenderedAssetIds.push(asset.asset.id);
                 }
                 acc.push(flagFeature);
@@ -95,9 +105,9 @@ export class FlagstatesComponent implements OnInit, OnDestroy, OnChanges {
             }
           }
           return acc;
-        }, [])
+        }, []),
       );
-      this.vectorLayer.getSource().changed();
+      this.vectorLayer.getSource()?.changed();
       this.renderedAssetIds = newRenderedAssetIds;
     }
   }
@@ -107,65 +117,79 @@ export class FlagstatesComponent implements OnInit, OnDestroy, OnChanges {
     this.map.removeLayer(this.vectorLayer);
   }
 
-  removeFeature(assetId) {
+  removeFeature(assetId: string) {
     this.vectorSource.getFeatures().map((feature) => {
-      if(feature.getId().includes(assetId)) {
+      if (feature.getId()?.toString()?.includes(assetId)) {
         this.vectorSource.removeFeature(feature);
       }
     });
   }
 
   createFeatureFromAsset(asset: AssetTypes.AssetMovementWithAsset) {
-    if(typeof getContryISO2(asset.asset.flagStateCode) === 'undefined') {
+    if (typeof getContryISO2(asset.asset.flagStateCode) === "undefined") {
       return false;
     }
-    const flagFeature = new Feature(new Point(fromLonLat([
-      asset.assetMovement.movement.location.longitude, asset.assetMovement.movement.location.latitude
-    ])));
+    const flagFeature = new Feature(
+      new Point(
+        fromLonLat([
+          asset.assetMovement.movement.location.longitude,
+          asset.assetMovement.movement.location.latitude,
+        ]),
+      ),
+    );
     const flagStyle = new Style({
       image: new Icon({
-        img: this.getImage(getContryISO2(asset.asset.flagStateCode).toLowerCase()),
-        imgSize: [16, 12],
+        img: this.getImage(
+          getContryISO2(asset.asset.flagStateCode)?.toLowerCase() ?? "",
+        ),
+        size: [16, 12],
         anchor: [0.5, 2.6],
-        rotateWithView: true
-      })
+        rotateWithView: true,
+      }),
     });
     const markerStyle = new Style({
       image: new Icon({
-        src: './assets/flags/icon.png',
+        src: "./assets/flags/icon.png",
         anchor: [0.5, 1.1],
         rotateWithView: true,
-        color: '#FFFFFF',
-        opacity: 0.75
-      })
+        color: "#FFFFFF",
+        opacity: 0.75,
+      }),
     });
 
     flagFeature.setStyle([markerStyle, flagStyle]);
-    flagFeature.setId('flag_' + asset.asset.id);
+    flagFeature.setId("flag_" + asset.asset.id);
     return flagFeature;
   }
 
-  updateFeatureFromAsset(assetFeature: Feature, asset: AssetTypes.AssetMovement) {
-    assetFeature.setGeometry(new Point(fromLonLat([
-      asset.movement.location.longitude, asset.movement.location.latitude
-    ])));
+  updateFeatureFromAsset(
+    assetFeature: Feature,
+    asset: AssetTypes.AssetMovement,
+  ) {
+    assetFeature.setGeometry(
+      new Point(
+        fromLonLat([
+          asset.movement.location.longitude,
+          asset.movement.location.latitude,
+        ]),
+      ),
+    );
     return assetFeature;
   }
 
-  getImage(countryCode) {
-    if(typeof this.flagCanvasByCountry[countryCode] === 'undefined') {
-      const canvas = document.createElement('canvas');
-      canvas.setAttribute('width', '16');
-      canvas.setAttribute('height', '12');
-      const ctx = canvas.getContext('2d');
+  getImage(countryCode: string) {
+    if (typeof this.flagCanvasByCountry[countryCode] === "undefined") {
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("width", "16");
+      canvas.setAttribute("height", "12");
+      const ctx = canvas.getContext("2d");
       const img = new Image();
       img.onload = () => {
-          ctx.drawImage(img, 0, 0, 16, 12);
+        ctx?.drawImage(img, 0, 0, 16, 12);
       };
       img.src = `./assets/flags/4x3/${countryCode}.svg`;
       this.flagCanvasByCountry[countryCode] = canvas;
     }
     return this.flagCanvasByCountry[countryCode];
   }
-
 }

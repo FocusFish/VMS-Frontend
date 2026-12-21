@@ -1,42 +1,65 @@
-import { Component, EventEmitter, Input, Output, OnChanges, OnDestroy, ViewChild, ElementRef, AfterViewInit  } from '@angular/core';
-import { UntypedFormGroup } from '@angular/forms';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnChanges,
+  OnDestroy,
+  ViewChild,
+  ElementRef,
+  AfterViewInit,
+} from "@angular/core";
+import { UntypedFormGroup } from "@angular/forms";
 
-import { IncidentTypes } from '@data/incident';
-import { createIncidentExpiryDateFormValidator } from './form-validator';
-import { errorMessage } from '@app/helpers/validators/error-messages';
+import { IncidentTypes } from "@data/incident";
+import { createIncidentExpiryDateFormValidator } from "./form-validator";
+import { errorMessage } from "@app/helpers/validators/error-messages";
 
 // @ts-ignore
-import moment from 'moment-timezone';
+import moment from "moment-timezone";
 
 @Component({
-    selector: 'map-incident-expiry-date-form',
-    templateUrl: './incident-expiry-date-form.component.html',
-    styleUrls: ['./incident-expiry-date-form.component.scss'],
-    standalone: false
+  selector: "map-incident-expiry-date-form",
+  templateUrl: "./incident-expiry-date-form.component.html",
+  styleUrls: ["./incident-expiry-date-form.component.scss"],
+  standalone: false,
 })
-export class IncidentExpiryDateFormComponent implements OnChanges, OnDestroy, AfterViewInit {
+export class IncidentExpiryDateFormComponent
+  implements OnChanges, OnDestroy, AfterViewInit
+{
   @Input() changeExpiryDate: (expiryDate: number | null) => void;
   @Input() createNote: (note: string) => void;
 
-  @ViewChild('expiryDateForm') expiryDateForm: ElementRef;
+  @ViewChild("expiryDateForm") expiryDateForm: ElementRef;
 
   public formValidator: UntypedFormGroup;
   public autoUpdateDatetime = false;
   public bottomPosition = -48;
   public topPosition: number;
   public dateTimePickerPosition: {
-    left: string, right: string, top?: string, bottom?: string
-  } = { left: 'auto', right: '24px' };
+    left: string;
+    right: string;
+    top?: string;
+    bottom?: string;
+  } = { left: "auto", right: "24px" };
   private intervalId: number;
 
   ngAfterViewInit() {
     this.intervalId = window.setInterval(() => {
-      const distanceToWindowTop = this.expiryDateForm.nativeElement.getBoundingClientRect().top;
-      if(-this.bottomPosition + 500 > distanceToWindowTop) {
+      const distanceToWindowTop =
+        this.expiryDateForm.nativeElement.getBoundingClientRect().top;
+      if (-this.bottomPosition + 500 > distanceToWindowTop) {
         this.topPosition = -distanceToWindowTop;
-        this.dateTimePickerPosition = { ...this.dateTimePickerPosition, top: this.topPosition + 'px', bottom: 'auto' };
+        this.dateTimePickerPosition = {
+          ...this.dateTimePickerPosition,
+          top: this.topPosition + "px",
+          bottom: "auto",
+        };
       } else {
-        this.dateTimePickerPosition = { ...this.dateTimePickerPosition, bottom: this.bottomPosition + 'px' };
+        this.dateTimePickerPosition = {
+          ...this.dateTimePickerPosition,
+          bottom: this.bottomPosition + "px",
+        };
       }
     }, 1000);
   }
@@ -50,9 +73,10 @@ export class IncidentExpiryDateFormComponent implements OnChanges, OnDestroy, Af
   }
 
   save() {
-    const expiryDate = this.formValidator.value.expiryDate !== null
-      ? this.formValidator.value.expiryDate.format('x')
-      : null;
+    const expiryDate =
+      this.formValidator.value.expiryDate !== null
+        ? this.formValidator.value.expiryDate.format("x")
+        : null;
     this.changeExpiryDate(expiryDate);
     this.createNote(this.formValidator.value.note);
 
@@ -64,24 +88,26 @@ export class IncidentExpiryDateFormComponent implements OnChanges, OnDestroy, Af
   }
 
   updateTimestamp(dateTime: moment.Moment) {
-    const formControl = this.formValidator.get('expiryDate');
-    formControl.setValue(dateTime);
+    const formControl = this.formValidator.get("expiryDate");
+    formControl?.setValue(dateTime);
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {
-    if(error === 'maxlength') {
-      return 'Text can not be longer then 255 characters.';
+    if (error === "maxlength") {
+      return "Text can not be longer then 255 characters.";
     }
 
     return errorMessage(error);
   }
 
   getErrorMessages(path: string[]): string[] {
-    return this.getErrors(path).map(error => this.errorMessage(error));
+    return this.getErrors(path)
+      .map((error) => this.errorMessage(error))
+      .filter((error) => error !== null);
   }
 }

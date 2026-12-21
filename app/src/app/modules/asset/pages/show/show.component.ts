@@ -1,27 +1,41 @@
-import { Component, OnInit, OnDestroy, ViewContainerRef, ViewChild, AfterViewInit } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Subject, Observable } from 'rxjs';
-import { takeUntil, map } from 'rxjs/operators';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewContainerRef,
+  ViewChild,
+  AfterViewInit,
+  TemplateRef,
+} from "@angular/core";
+import { Store } from "@ngrx/store";
+import { Subject, Observable } from "rxjs";
+import { takeUntil, map } from "rxjs/operators";
 
-import { State } from '@app/app-reducer';
-import { AssetTypes, AssetActions, AssetSelectors } from '@data/asset';
-import { IncidentActions, IncidentTypes, IncidentSelectors } from '@data/incident';
-import { UserSettingsSelectors } from '@data/user-settings';
+import { State } from "@app/app-reducer";
+import { AssetTypes, AssetActions, AssetSelectors } from "@data/asset";
+import {
+  IncidentActions,
+  IncidentTypes,
+  IncidentSelectors,
+} from "@data/incident";
+import { UserSettingsSelectors } from "@data/user-settings";
 
 @Component({
-    selector: 'asset-show-page',
-    templateUrl: './show.component.html',
-    styleUrls: ['./show.component.scss'],
-    standalone: false
+  selector: "asset-show-page",
+  templateUrl: "./show.component.html",
+  styleUrls: ["./show.component.scss"],
+  standalone: false,
 })
 export class ShowPageComponent implements OnInit, OnDestroy, AfterViewInit {
-
-  @ViewChild('toolbox') toolbox;
-  constructor(private readonly store: Store<State>, private readonly viewContainerRef: ViewContainerRef) { }
+  @ViewChild("toolbox") toolbox: TemplateRef<any>;
+  constructor(
+    private readonly store: Store<State>,
+    private readonly viewContainerRef: ViewContainerRef,
+  ) {}
 
   public unmount$: Subject<boolean> = new Subject<boolean>();
   public asset = {} as AssetTypes.Asset;
-  public licence$: Observable<AssetTypes.AssetLicence>;
+  public licence$: Observable<AssetTypes.AssetLicence | null>;
   public incidents$: Observable<ReadonlyArray<IncidentTypes.Incident>>;
   public experimentalFeaturesEnabled$: Observable<boolean>;
 
@@ -32,24 +46,41 @@ export class ShowPageComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   mapStateToProps() {
-    this.store.select(AssetSelectors.getAssetByUrl).pipe(takeUntil(this.unmount$)).subscribe((asset) => {
-      if(typeof asset !== 'undefined') {
-        if(this.asset.id !== asset.id) {
-          this.store.dispatch(AssetActions.getLicenceForAsset({ assetId: asset.id }));
-          this.store.dispatch(IncidentActions.getIncidentsForAssetId({ assetId: asset.id, onlyOpen: true }));
+    this.store
+      .select(AssetSelectors.getAssetByUrl)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((asset) => {
+        if (typeof asset !== "undefined") {
+          if (this.asset.id !== asset.id) {
+            this.store.dispatch(
+              AssetActions.getLicenceForAsset({ assetId: asset.id }),
+            );
+            this.store.dispatch(
+              IncidentActions.getIncidentsForAssetId({
+                assetId: asset.id,
+                onlyOpen: true,
+              }),
+            );
+          }
+          this.asset = asset;
         }
-        this.asset = asset;
-      }
-    });
-    this.incidents$ = this.store.select(IncidentSelectors.getIncidentsForAssets).pipe(map((incidentsByAsset) => {
-      return incidentsByAsset[this.asset.id];
-    }));
-    this.licence$ = this.store.select(AssetSelectors.getLicenceForSelectedAsset);
-    this.experimentalFeaturesEnabled$ = this.store.select(UserSettingsSelectors.getExperimentalFeaturesEnabled);
+      });
+    this.incidents$ = this.store
+      .select(IncidentSelectors.getIncidentsForAssets)
+      .pipe(
+        map((incidentsByAsset) => {
+          return incidentsByAsset[this.asset.id];
+        }),
+      );
+    this.licence$ = this.store.select(
+      AssetSelectors.getLicenceForSelectedAsset,
+    );
+    this.experimentalFeaturesEnabled$ = this.store.select(
+      UserSettingsSelectors.getExperimentalFeaturesEnabled,
+    );
   }
 
-  mapDispatchToProps() {
-  }
+  mapDispatchToProps() {}
 
   ngOnInit() {
     this.mapStateToProps();

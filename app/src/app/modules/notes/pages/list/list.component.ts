@@ -1,23 +1,23 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { Store } from '@ngrx/store';
-import { Subscription, Observable, Subject } from 'rxjs';
-import { take, takeUntil, first } from 'rxjs/operators';
+import { Component, OnInit, OnDestroy } from "@angular/core";
+import { Store } from "@ngrx/store";
+import { Subscription, Observable, Subject } from "rxjs";
+import { take, takeUntil, first } from "rxjs/operators";
 
-import { State } from '@app/app-reducer';
-import { AssetActions, AssetTypes, AssetSelectors } from '@data/asset';
-import { RouterTypes, RouterSelectors } from '@data/router';
-import { NotesActions, NotesTypes, NotesSelectors } from '@data/notes';
-import { UserSettingsSelectors } from '@data/user-settings';
-import { AuthSelectors } from '@data/auth';
+import { State } from "@app/app-reducer";
+import { AssetActions, AssetTypes, AssetSelectors } from "@data/asset";
+import { RouterTypes, RouterSelectors } from "@data/router";
+import { NotesActions, NotesTypes, NotesSelectors } from "@data/notes";
+import { UserSettingsSelectors } from "@data/user-settings";
+import { AuthSelectors } from "@data/auth";
 
 @Component({
-    selector: 'notes-list-page',
-    templateUrl: './list.component.html',
-    styleUrls: ['./list.component.scss'],
-    standalone: false
+  selector: "notes-list-page",
+  templateUrl: "./list.component.html",
+  styleUrls: ["./list.component.scss"],
+  standalone: false,
 })
 export class ListPageComponent implements OnInit, OnDestroy {
-  constructor(private readonly store: Store<State>) { }
+  constructor(private readonly store: Store<State>) {}
 
   public notes$: Observable<ReadonlyArray<NotesTypes.Note>>;
   public unmount$: Subject<boolean> = new Subject<boolean>();
@@ -34,24 +34,41 @@ export class ListPageComponent implements OnInit, OnDestroy {
 
   mapStateToProps() {
     this.notes$ = this.store.select(NotesSelectors.getNotes);
-    this.store.select(RouterSelectors.getMergedRoute).pipe(take(1)).subscribe(mergedRoute => {
-      this.mergedRoute = mergedRoute;
-      if(typeof this.mergedRoute.params.assetId !== 'undefined') {
-        this.store.dispatch(AssetActions.getSelectedAsset());
-      }
-    });
-    this.store.select(AssetSelectors.getAssetByUrl).pipe(takeUntil(this.unmount$)).subscribe(asset => {
-      if(typeof this.asset === 'undefined') {
-        this.store.dispatch(NotesActions.getNotesForSelectedAsset());
-      }
-      this.asset = asset;
-    });
-    this.store.select(UserSettingsSelectors.getTimezone).pipe(takeUntil(this.unmount$)).subscribe(userTimezone => {
-      this.userTimezone = userTimezone;
-    });
-    this.store.select(AuthSelectors.getUserName).pipe(takeUntil(this.unmount$)).subscribe(username => {
-      this.username = username;
-    });
+    this.store
+      .select(RouterSelectors.getMergedRoute)
+      .pipe(take(1))
+      .subscribe((mergedRoute) => {
+        this.mergedRoute = mergedRoute;
+        if (typeof this.mergedRoute.params.assetId !== "undefined") {
+          this.store.dispatch(AssetActions.getSelectedAsset());
+        }
+      });
+    this.store
+      .select(AssetSelectors.getAssetByUrl)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((asset) => {
+        if (typeof this.asset === "undefined") {
+          this.store.dispatch(NotesActions.getNotesForSelectedAsset());
+        }
+
+        if (asset) {
+          this.asset = asset;
+        }
+      });
+    this.store
+      .select(UserSettingsSelectors.getTimezone)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((userTimezone) => {
+        this.userTimezone = userTimezone;
+      });
+    this.store
+      .select(AuthSelectors.getUserName)
+      .pipe(takeUntil(this.unmount$))
+      .subscribe((username) => {
+        if (username) {
+          this.username = username;
+        }
+      });
   }
 
   mapDispatchToProps() {

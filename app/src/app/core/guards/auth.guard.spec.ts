@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from "@angular/core/testing";
-import { Router } from "@angular/router";
+import { Router, UrlTree } from "@angular/router";
 
 import { provideMockStore, MockStore } from "@ngrx/store/testing";
 
@@ -29,7 +29,9 @@ describe("AuthGuard", () => {
 
   it("should redirect if not logged in.", () => {
     const { store, router, authGuard } = setup();
-    const createUrlTreeSpy = spyOn(router, "createUrlTree");
+    const createUrlTreeSpy = vi
+      .spyOn(router, "createUrlTree")
+      .mockReturnValue(new UrlTree());
 
     expect(createUrlTreeSpy).toHaveBeenCalledTimes(0);
     expect(authGuard.canActivate()).not.toBeDefined();
@@ -43,7 +45,9 @@ describe("AuthGuard", () => {
 
   it("should unsubscribe on destory", () => {
     const { store, router, authGuard } = setup();
-    const createUrlTreeSpy = spyOn(router, "createUrlTree");
+    const createUrlTreeSpy = vi
+      .spyOn(router, "createUrlTree")
+      .mockReturnValue(new UrlTree());
 
     expect(createUrlTreeSpy).toHaveBeenCalledTimes(0);
     expect(authGuard.canActivate()).not.toBeDefined();

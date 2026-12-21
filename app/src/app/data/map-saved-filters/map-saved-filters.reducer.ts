@@ -1,28 +1,26 @@
-import { on, createReducer } from '@ngrx/store';
-import * as MapSavedFiltersActions from './map-saved-filters.actions';
-import * as Types from './map-saved-filters.types';
+import { on, createReducer } from "@ngrx/store";
+import * as MapSavedFiltersActions from "./map-saved-filters.actions";
+import * as Types from "./map-saved-filters.types";
 
 export const initialState: Types.State = {
   activeFilters: [],
-  savedFilters: {}
+  savedFilters: {},
 };
 
-export const mapSavedFiltersReducer = createReducer(initialState,
+export const mapSavedFiltersReducer = createReducer(
+  initialState,
   on(MapSavedFiltersActions.activateFilter, (state, { filterId }) => {
-    if(state.activeFilters.includes(filterId)) {
+    if (state.activeFilters.includes(filterId)) {
       return state;
     }
     return {
       ...state,
-      activeFilters: [
-        ...state.activeFilters,
-        filterId
-      ]
+      activeFilters: [...state.activeFilters, filterId],
     };
   }),
   on(MapSavedFiltersActions.deactivateFilter, (state, { filterId }) => {
-    if(state.activeFilters.includes(filterId)) {
-      const newActiveFilters = [ ...state.activeFilters ];
+    if (state.activeFilters.includes(filterId)) {
+      const newActiveFilters = [...state.activeFilters];
       newActiveFilters.splice(state.activeFilters.indexOf(filterId), 1);
       return { ...state, activeFilters: newActiveFilters };
     }
@@ -32,20 +30,23 @@ export const mapSavedFiltersReducer = createReducer(initialState,
     ...state,
     savedFilters: {
       ...state.savedFilters,
-      [filter.id]: filter
-    }
+      [filter.id!]: filter,
+    },
   })),
   on(MapSavedFiltersActions.removeSavedFilter, (state, { filterId }) => ({
     ...state,
-    savedFilters: Object.keys(state.savedFilters).reduce((acc, id) => {
-      if (id !== filterId) {
-        return { ...acc, [id]: state.savedFilters[id] };
-      }
-      return acc;
-    }, {})
+    savedFilters: Object.keys(state.savedFilters).reduce(
+      (acc: any, id: any) => {
+        if (id !== filterId) {
+          return { ...acc, [id]: state.savedFilters[id] };
+        }
+        return acc;
+      },
+      {},
+    ),
   })),
   on(MapSavedFiltersActions.setSavedFitlers, (state, { filters }) => ({
     ...state,
-    savedFilters: filters
+    savedFilters: filters,
   })),
 );

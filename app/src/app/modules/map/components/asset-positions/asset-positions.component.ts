@@ -5,6 +5,7 @@ import { formatUnixtime } from "@app/helpers/datetime-formatter";
 import { convertDDToDDM } from "@app/helpers/wgs84-formatter";
 import { AssetTypes } from "@data/asset";
 import { NotesTypes } from "@data/notes";
+import { OceanRegionTranslationKeys } from "@data/asset/asset.types";
 
 type ExtendedMovement = Readonly<
   AssetTypes.Movement & {
@@ -67,9 +68,11 @@ export class AssetPositionsComponent implements OnInit, OnChanges {
             2,
           ),
           formattedTimestamp: formatUnixtime(position.timestamp),
-          formattedSpeed: position.speed.toFixed(2),
+          formattedSpeed: position.speed ? position.speed.toFixed(2) : "0",
           formattedOceanRegion:
-            AssetTypes.OceanRegionTranslation[position.sourceSatelliteId],
+            AssetTypes.OceanRegionTranslation[
+              position.sourceSatelliteId as OceanRegionTranslationKeys
+            ],
         }))
         .sort((a, b) => {
           return b.timestamp - a.timestamp;

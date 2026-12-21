@@ -26,19 +26,19 @@ import { RouterTypes, RouterSelectors } from "@data/router";
 import { UserSettingsSelectors } from "@data/user-settings";
 
 @Component({
-    selector: "mobile-terminal-show-by-asset-page",
-    templateUrl: "./show-by-asset.component.html",
-    styleUrls: ["./show-by-asset.component.scss"],
-    standalone: false
+  selector: "mobile-terminal-show-by-asset-page",
+  templateUrl: "./show-by-asset.component.html",
+  styleUrls: ["./show-by-asset.component.scss"],
+  standalone: false,
 })
 export class ShowByAssetPageComponent
   implements OnInit, OnDestroy, AfterViewInit
 {
-  @ViewChild("toolbox") toolbox;
+  @ViewChild("toolbox") toolbox: TemplateRef<any>;
   constructor(
     private readonly store: Store<State>,
     private readonly viewContainerRef: ViewContainerRef,
-    public dialog: MatDialog
+    public dialog: MatDialog,
   ) {}
 
   public unmount$: Subject<boolean> = new Subject<boolean>();
@@ -49,21 +49,21 @@ export class ShowByAssetPageComponent
   public mobileTerminalHistoryFilter$: Observable<MobileTerminalTypes.MobileTerminalHistoryFilter>;
   public currentMobileTerminal: MobileTerminalTypes.MobileTerminal;
   public mergedRoute: RouterTypes.MergedRoute;
-  public selectedAsset: AssetTypes.Asset;
+  public selectedAsset?: AssetTypes.Asset;
   public mobileTerminalHistoryNotUpToDate = false;
 
   public addMobileTerminalHistoryFilters: (
-    historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter
+    historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter,
   ) => void;
   public removeMobileTerminalHistoryFilters: (
-    historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter
+    historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter,
   ) => void;
   public saveMobileTerminal: (
-    mobileTerminal: MobileTerminalTypes.MobileTerminal
+    mobileTerminal: MobileTerminalTypes.MobileTerminal,
   ) => void;
-  public activeMobileTerminal: MobileTerminalTypes.MobileTerminal;
+  public activeMobileTerminal?: MobileTerminalTypes.MobileTerminal;
   public changeCurrentMobileTerminal: (
-    mobileTerminal: MobileTerminalTypes.MobileTerminal
+    mobileTerminal: MobileTerminalTypes.MobileTerminal,
   ) => void;
 
   ngAfterViewInit() {
@@ -83,22 +83,24 @@ export class ShowByAssetPageComponent
             typeof this.currentMobileTerminal === "undefined" ||
             !this.mobileTerminals.some(
               (mobileTerminal) =>
-                mobileTerminal.id === this.currentMobileTerminal.id
+                mobileTerminal.id === this.currentMobileTerminal.id,
             )
           ) {
             this.currentMobileTerminal = this.mobileTerminals[0];
           }
           this.activeMobileTerminal = this.mobileTerminals.find(
-            (mobileTerminal) => mobileTerminal.active
+            (mobileTerminal) => mobileTerminal.active,
           );
 
           if (this.mobileTerminalHistoryNotUpToDate) {
             this.mobileTerminalHistoryNotUpToDate = false;
-            this.store.dispatch(
-              MobileTerminalActions.getMobileTerminalHistoryForAsset({
-                assetId: this.selectedAsset.id,
-              })
-            );
+            if (this.selectedAsset) {
+              this.store.dispatch(
+                MobileTerminalActions.getMobileTerminalHistoryForAsset({
+                  assetId: this.selectedAsset.id,
+                }),
+              );
+            }
           }
         } else {
           this.store.dispatch(
@@ -106,24 +108,24 @@ export class ShowByAssetPageComponent
               query: {},
               includeArchived: true,
               saveAsSearchResult: true,
-            })
+            }),
           );
         }
       });
     this.mobileTerminalHistoryFilter$ = this.store.select(
-      MobileTerminalSelectors.getMobileTerminalHistoryFilter
+      MobileTerminalSelectors.getMobileTerminalHistoryFilter,
     );
     this.store
       .select(
-        MobileTerminalSelectors.getMobileTerminalHistoryFilteredForUrlAsset
+        MobileTerminalSelectors.getMobileTerminalHistoryFilteredForUrlAsset,
       )
       .pipe(takeUntil(this.unmount$))
       .subscribe(
         (
-          mobileTerminalHistoryList: MobileTerminalTypes.MobileTerminalHistoryList
+          mobileTerminalHistoryList: MobileTerminalTypes.MobileTerminalHistoryList,
         ) => {
           this.mobileTerminalHistoryList = mobileTerminalHistoryList;
-        }
+        },
       );
     this.store
       .select(RouterSelectors.getMergedRoute)
@@ -143,7 +145,7 @@ export class ShowByAssetPageComponent
           this.store.dispatch(
             MobileTerminalActions.getMobileTerminalHistoryForAsset({
               assetId: this.selectedAsset.id,
-            })
+            }),
           );
         }
       });
@@ -152,32 +154,34 @@ export class ShowByAssetPageComponent
 
   mapDispatchToProps() {
     this.saveMobileTerminal = (
-      mobileTerminal: MobileTerminalTypes.MobileTerminal
+      mobileTerminal: MobileTerminalTypes.MobileTerminal,
     ) => {
       this.mobileTerminalHistoryNotUpToDate = true;
       this.store.dispatch(
-        MobileTerminalActions.saveMobileTerminal({ mobileTerminal })
+        MobileTerminalActions.saveMobileTerminal({ mobileTerminal }),
       );
     };
     this.addMobileTerminalHistoryFilters = (
-      historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter
+      historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter,
     ) =>
       this.store.dispatch(
-        MobileTerminalActions.addMobileTerminalHistoryFilters({ historyFilter })
+        MobileTerminalActions.addMobileTerminalHistoryFilters({
+          historyFilter,
+        }),
       );
     this.removeMobileTerminalHistoryFilters = (
-      historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter
+      historyFilter: MobileTerminalTypes.MobileTerminalHistoryFilter,
     ) =>
       this.store.dispatch(
         MobileTerminalActions.removeMobileTerminalHistoryFilters({
           historyFilter,
-        })
+        }),
       );
   }
 
   mapFunctionsToProps() {
     this.changeCurrentMobileTerminal = (
-      mobileTerminal: MobileTerminalTypes.MobileTerminal
+      mobileTerminal: MobileTerminalTypes.MobileTerminal,
     ) => {
       this.currentMobileTerminal = mobileTerminal;
     };

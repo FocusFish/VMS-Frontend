@@ -2,16 +2,16 @@ import { Component, Input } from "@angular/core";
 import getContryISO2 from "country-iso-3-to-2";
 import { MatDialog } from "@angular/material/dialog";
 
-import { AssetActions, AssetTypes, AssetSelectors } from "@data/asset";
+import { AssetTypes } from "@data/asset";
 import { AddToAssetGroupDialogComponent } from "../add-to-asset-group-dialog/add-to-asset-group-dialog.component";
 import { MapSavedFiltersTypes } from "@data/map-saved-filters";
 import { Position } from "@data/generic.types";
 
 @Component({
-    selector: "map-selected-assets-panel",
-    templateUrl: "./selected-assets-panel.component.html",
-    styleUrls: ["./selected-assets-panel.component.scss"],
-    standalone: false
+  selector: "map-selected-assets-panel",
+  templateUrl: "./selected-assets-panel.component.html",
+  styleUrls: ["./selected-assets-panel.component.scss"],
+  standalone: false,
 })
 export class SelectedAssetsPanelComponent {
   @Input() selectedAssets: ReadonlyArray<AssetTypes.AssetData>;
@@ -25,7 +25,7 @@ export class SelectedAssetsPanelComponent {
   @Input() getAssetTrackTimeInterval: (
     assetId: string,
     startDate: number,
-    endDate: number
+    endDate: number,
   ) => void;
   @Input() untrackAsset: (assetId: string) => void;
   @Input() addForecast: (assetId: string) => void;
@@ -45,7 +45,7 @@ export class SelectedAssetsPanelComponent {
 
   constructor(public dialog: MatDialog) {}
 
-  getCountryCode(asset) {
+  getCountryCode(asset: any) {
     const countryCode = getContryISO2(asset.asset.flagStateCode);
     if (typeof countryCode === "undefined") {
       return "???";
@@ -53,7 +53,7 @@ export class SelectedAssetsPanelComponent {
     return countryCode.toLowerCase();
   }
 
-  selectAssetWrapper(assetId) {
+  selectAssetWrapper(assetId: any) {
     return () => this.selectAsset(assetId);
   }
 

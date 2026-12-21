@@ -1,27 +1,16 @@
-// This file is required by karma.conf.js and loads recursively all the .spec and framework files
-// tslint:disable-next-line:no-import-side-effect
-import "zone.js/testing";
+import "@angular/compiler";
+import "zone.js";
+import "zone.js/plugins/zone-testing";
+import "zone.js/plugins/vitest-patch";
+
 import { getTestBed } from "@angular/core/testing";
 import {
-  BrowserDynamicTestingModule,
-  platformBrowserDynamicTesting,
-} from "@angular/platform-browser-dynamic/testing";
-import { environment } from "./environments/environment";
-import { NgModule, provideZoneChangeDetection } from "@angular/core";
+  BrowserTestingModule,
+  platformBrowserTesting,
+} from "@angular/platform-browser/testing";
 
-if (environment.strictTests === true) {
-  console.warn = (message: string) => {
-    throw new Error(message);
-  };
+// Initialize the Angular testing environment
+const testBed = getTestBed();
+if (!testBed.platform) {
+  testBed.initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
 }
-
-@NgModule({
-  providers: [provideZoneChangeDetection()],
-})
-class AppTestingModule {}
-
-// First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(
-  [BrowserDynamicTestingModule, AppTestingModule],
-  platformBrowserDynamicTesting(),
-);

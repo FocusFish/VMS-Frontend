@@ -25,10 +25,10 @@ import { NotesTypes } from "@data/notes";
 import { ActivitySelectors } from "@data/activity";
 
 @Component({
-    selector: "map-left-column",
-    templateUrl: "./map-left-column.component.html",
-    styleUrls: ["./map-left-column.component.scss"],
-    standalone: false
+  selector: "map-left-column",
+  templateUrl: "./map-left-column.component.html",
+  styleUrls: ["./map-left-column.component.scss"],
+  standalone: false,
 })
 export class MapLeftColumnComponent implements OnInit, OnDestroy {
   @Input() centerMapOnPosition: (position: Position) => void;
@@ -46,7 +46,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   public setActivePanel: (activeLeftPanel: ReadonlyArray<string>) => void;
   public setActiveRightPanel: (activeRightPanel: ReadonlyArray<string>) => void;
   public setActiveInformationPanel: (
-    activeInformationPanel: string | null
+    activeInformationPanel: string | null,
   ) => void;
 
   public filtersActive: Readonly<{
@@ -54,10 +54,10 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   }>;
   public setGivenFilterActive: (
     filterTypeName: string,
-    status: boolean
+    status: boolean,
   ) => void;
   public filterAssets: (
-    filterQuery: ReadonlyArray<AssetTypes.AssetFilterQuery>
+    filterQuery: ReadonlyArray<AssetTypes.AssetFilterQuery>,
   ) => void;
 
   public assetsForAssetGroups: Readonly<{
@@ -80,7 +80,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   public clearAssetGroup: (assetGroup: AssetTypes.AssetGroup) => void;
   public clearSelectedAssets: () => void;
   public clearNotificationsForIncident: (
-    incident: IncidentTypes.Incident
+    incident: IncidentTypes.Incident,
   ) => void;
   public clearSelectedIncident: () => void;
 
@@ -110,7 +110,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   public selectIncident: (incident: IncidentTypes.Incident) => void;
   public countNotificationsOfType: (
     incidentNotifications: IncidentTypes.IncidentNotificationsCollections,
-    type: string
+    type: string,
   ) => number;
 
   // Curried functions
@@ -133,7 +133,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
     };
 
   public setActivePanelAndShowColumn = (
-    activeLeftPanel: ReadonlyArray<string>
+    activeLeftPanel: ReadonlyArray<string>,
   ) => {
     if (this.columnHidden) {
       this.hideLeftColumn(false);
@@ -144,12 +144,12 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   public updateIncidentType: (
     incindentId: number,
     incidentType: IncidentTypes.IncidentTypes,
-    expiryDate?: number
+    expiryDate?: number,
   ) => void;
   public updateIncidentStatus: (
     incindentId: number,
     status: string,
-    expiryDate?: number
+    expiryDate?: number,
   ) => void;
   public updateIncidentExpiry: (incidentId: number, expiryDate: number) => void;
 
@@ -158,7 +158,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   };
   public createIncidentNote: (
     incidentId: number,
-    note: NotesTypes.NoteParameters
+    note: NotesTypes.NoteParameters,
   ) => void;
 
   public createNoteCurried = (note: string) => {
@@ -172,7 +172,10 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
     this.columnExpanded = expanded;
   };
 
-  constructor(public dialog: MatDialog, private readonly store: Store<any>) {}
+  constructor(
+    public dialog: MatDialog,
+    private readonly store: Store<any>,
+  ) {}
 
   mapStateToProps() {
     this.store
@@ -188,11 +191,11 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
         this.filtersActive = filtersActive;
       });
     this.currentFilterQuery$ = this.store.select(
-      AssetSelectors.selectFilterQuery
+      AssetSelectors.selectFilterQuery,
     );
     this.savedFilters$ = this.store.select(MapSavedFiltersSelectors.getFilters);
     this.activeFilters$ = this.store.select(
-      MapSavedFiltersSelectors.selectActiveFilters
+      MapSavedFiltersSelectors.selectActiveFilters,
     );
     this.store
       .select(MapSavedFiltersSelectors.getAssetGroupFilters)
@@ -204,18 +207,18 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
             assetGroupFilters.reduce(
               (acc: ReadonlyArray<string>, assetGroupFilter) => {
                 const filter = assetGroupFilter.filter.find(
-                  (f) => f.type === "GUID"
+                  (f) => f.type === "GUID",
                 );
-                return [...acc, ...filter.values];
+                return [...acc, ...(filter?.values ?? [])];
               },
-              []
-            )
+              [],
+            ),
           ),
         ];
         this.store.dispatch(AssetActions.checkForAssets({ assetIds }));
       });
     this.searchAutocompleteResult$ = this.store.select(
-      AssetSelectors.getSearchAutocomplete
+      AssetSelectors.getSearchAutocomplete,
     );
     this.store
       .select(IncidentSelectors.getIncidentsByTypeAndStatus)
@@ -223,14 +226,14 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
       .subscribe(
         (incidentsByTypeAndStatus: IncidentTypes.IncidentsByTypeAndStatus) => {
           this.incidentsByTypeAndStatus = incidentsByTypeAndStatus;
-        }
+        },
       );
     this.store
       .select(AssetSelectors.extendedDataForSelectedAssets)
       .pipe(takeUntil(this.unmount$))
-      .subscribe((selectedAssets) => {
+      .subscribe((selectedAssets: any) => {
         this.selectedAsset = selectedAssets.find(
-          (selectedAsset) => selectedAsset.currentlyShowing
+          (selectedAsset: any) => selectedAsset.currentlyShowing,
         );
         if (
           (typeof this.selectedAsset === "undefined" ||
@@ -238,18 +241,18 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
           this.activePanel[0] === "tracks"
         ) {
           this.store.dispatch(
-            MapActions.setActiveLeftPanel({ activeLeftPanel: ["filters"] })
+            MapActions.setActiveLeftPanel({ activeLeftPanel: ["filters"] }),
           );
           this.expandColumn(false);
         }
       });
     this.activityTracks$ = this.store.select(
-      ActivitySelectors.getActivityTracks
+      ActivitySelectors.getActivityTracks,
     );
     this.store
       .select(IncidentSelectors.getSelectedIncident)
       .pipe(takeUntil(this.unmount$))
-      .subscribe((incident) => {
+      .subscribe((incident: any) => {
         this.selectedIncident = incident;
       });
     this.store
@@ -269,9 +272,9 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
     this.store
       .select(AssetSelectors.extendedDataForSelectedAssets)
       .pipe(takeUntil(this.unmount$))
-      .subscribe((selectedAssets) => {
+      .subscribe((selectedAssets: any) => {
         this.selectedAsset = selectedAssets.find(
-          (selectedAsset) => selectedAsset.currentlyShowing
+          (selectedAsset: any) => selectedAsset.currentlyShowing,
         );
       });
   }
@@ -289,20 +292,20 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
       this.store.dispatch(MapActions.setActiveLeftPanel({ activeLeftPanel }));
     };
     this.setActiveInformationPanel = (
-      activeInformationPanel: string | null
+      activeInformationPanel: string | null,
     ) => {
       if (this.mapSettings.autoHelp === true) {
         this.store.dispatch(
-          MapActions.setActiveInformationPanel({ activeInformationPanel })
+          MapActions.setActiveInformationPanel({ activeInformationPanel }),
         );
       }
     };
     this.setGivenFilterActive = (filterTypeName: string, status: boolean) =>
       this.store.dispatch(
-        MapActions.setGivenFilterActive({ filterTypeName, status })
+        MapActions.setGivenFilterActive({ filterTypeName, status }),
       );
     this.filterAssets = (
-      filterQuery: ReadonlyArray<AssetTypes.AssetFilterQuery>
+      filterQuery: ReadonlyArray<AssetTypes.AssetFilterQuery>,
     ) => this.store.dispatch(AssetActions.setFilterQuery({ filterQuery }));
     this.saveFilter = (filter: MapSavedFiltersTypes.SavedFilter) =>
       this.store.dispatch(MapSavedFiltersActions.saveFilter({ filter }));
@@ -312,7 +315,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
       this.store.dispatch(MapSavedFiltersActions.activateFilter({ filterId }));
     this.deactivateSavedFilter = (filterId: string) =>
       this.store.dispatch(
-        MapSavedFiltersActions.deactivateFilter({ filterId })
+        MapSavedFiltersActions.deactivateFilter({ filterId }),
       );
     this.setAssetGroup = (assetGroup: AssetTypes.AssetGroup) =>
       this.store.dispatch(AssetActions.setAssetGroup({ assetGroup }));
@@ -323,7 +326,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
     this.selectAsset = (assetId: string) => {
       this.store.dispatch(AssetActions.selectAsset({ assetId }));
       this.store.dispatch(
-        AssetActions.getLastPositionsForSelectedAsset({ assetId })
+        AssetActions.getLastPositionsForSelectedAsset({ assetId }),
       );
     };
     this.dispatchSelectIncident = (incidentId: number) =>
@@ -335,38 +338,42 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
       this.store.dispatch(AssetActions.clearSelectedAssets());
     this.clearNotificationsForIncident = (incident: IncidentTypes.Incident) =>
       this.store.dispatch(
-        IncidentActions.clearNotificationsForIncident({ incident })
+        IncidentActions.clearNotificationsForIncident({ incident }),
       );
     this.clearSelectedIncident = () =>
       this.store.dispatch(IncidentActions.clearSelectedIncident());
     this.createIncidentNote = (
       incidentId: number,
-      note: NotesTypes.NoteParameters
+      note: NotesTypes.NoteParameters,
     ) => this.store.dispatch(IncidentActions.createNote({ incidentId, note }));
 
     this.updateIncidentType = (
       incidentId: number,
       incidentType: IncidentTypes.IncidentTypes,
-      expiryDate?: number
+      expiryDate?: number,
     ) =>
       this.store.dispatch(
         IncidentActions.updateIncidentType({
           incidentId,
           incidentType,
           expiryDate,
-        })
+        }),
       );
     this.updateIncidentStatus = (
       incidentId: number,
       status: string,
-      expiryDate?: number
+      expiryDate?: number,
     ) =>
       this.store.dispatch(
-        IncidentActions.updateIncidentStatus({ incidentId, status, expiryDate })
+        IncidentActions.updateIncidentStatus({
+          incidentId,
+          status,
+          expiryDate,
+        }),
       );
     this.updateIncidentExpiry = (incidentId: number, expiryDate: number) =>
       this.store.dispatch(
-        IncidentActions.updateIncidentExpiry({ incidentId, expiryDate })
+        IncidentActions.updateIncidentExpiry({ incidentId, expiryDate }),
       );
   }
 
@@ -380,18 +387,18 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
     };
     this.countNotificationsOfType = (
       incidentNotifications: IncidentTypes.IncidentNotificationsCollections,
-      type: string
+      type: string,
     ) => {
       if (typeof incidentNotifications !== "undefined") {
         return Object.values(incidentNotifications).reduce(
           (
             acc: number,
-            incidentNotification: IncidentTypes.IncidentNotifications
+            incidentNotification: IncidentTypes.IncidentNotifications,
           ) => {
-            acc += incidentNotification[type];
+            acc += incidentNotification[type as "created" | "updated"];
             return acc;
           },
-          0
+          0,
         );
       }
       return 0;
@@ -414,7 +421,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
   }
 
   openIncidentTypeFormDialog(type: string) {
-    let incidentTypesFromStore: readonly IncidentTypes.IncidentTypes[];
+    let incidentTypesFromStore: readonly IncidentTypes.IncidentTypes[] = [];
     this.incidentTypes$.pipe(first()).subscribe((incidentTypes) => {
       incidentTypesFromStore = incidentTypes;
     });
@@ -433,7 +440,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
           this.updateIncidentType(
             this.selectedIncident.id,
             detachResult.type,
-            detachResult.expiryDate
+            detachResult.expiryDate,
           );
           this.createIncidentNote(this.selectedIncident.id, {
             note: detachResult.note,
@@ -445,7 +452,7 @@ export class MapLeftColumnComponent implements OnInit, OnDestroy {
 
   private getHTMLElementFromEvent(event: CdkDragDrop<string[]>) {
     return event.container.element.nativeElement.firstElementChild
-      .firstElementChild.firstElementChild as HTMLElement;
+      ?.firstElementChild?.firstElementChild as HTMLElement;
   }
   drop(event: CdkDragDrop<string[]>, type: string) {
     if (event.container.id !== event.previousContainer.id) {

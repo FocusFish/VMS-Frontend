@@ -3,6 +3,10 @@ import { Component, Input, OnChanges } from "@angular/core";
 import { formatUnixtimeWithDot } from "@app/helpers/datetime-formatter";
 
 import { IncidentTypes } from "@data/incident";
+import {
+  IncidentTypesTranslationsKeys,
+  StatusTranslationKeys,
+} from "@data/incident/incident.types";
 
 @Component({
   selector: "map-incident-log",
@@ -32,7 +36,10 @@ export class IncidentLogComponent implements OnChanges {
   }
 
   getStatusText(status: string) {
-    return IncidentTypes.StatusTranslations[status] || status;
+    return (
+      IncidentTypes.StatusTranslations[status as StatusTranslationKeys] ||
+      status
+    );
   }
 
   isAutoPollCreationFailedEvent(logEntry: IncidentTypes.IncidentLogEntry) {
@@ -56,12 +63,17 @@ export class IncidentLogComponent implements OnChanges {
 
   getIncidentTypeTranslation(incidentTypeName: string) {
     return (
-      IncidentTypes.IncidentTypesTranslations[incidentTypeName] ||
-      incidentTypeName
+      IncidentTypes.IncidentTypesTranslations[
+        incidentTypeName as IncidentTypesTranslationsKeys
+      ] || incidentTypeName
     );
   }
 
   getIncidentStatusTranslation(incidentStatus: string) {
-    return IncidentTypes.StatusTranslations[incidentStatus] || incidentStatus;
+    return (
+      IncidentTypes.StatusTranslations[
+        incidentStatus as StatusTranslationKeys
+      ] || incidentStatus
+    );
   }
 }

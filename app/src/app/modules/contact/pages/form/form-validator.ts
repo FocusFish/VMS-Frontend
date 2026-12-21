@@ -1,6 +1,11 @@
-import { UntypedFormGroup, UntypedFormControl, Validators } from '@angular/forms';
-import { ContactTypes } from '@data/contact';
-import CustomValidators from '@validators/.';
+import {
+  UntypedFormGroup,
+  UntypedFormControl,
+  Validators,
+  ValidatorFn,
+} from "@angular/forms";
+import { ContactTypes } from "@data/contact";
+import CustomValidators from "@validators/.";
 
 export const createContactFormValidator = (contact: ContactTypes.Contact) => {
   return new UntypedFormGroup({
@@ -9,8 +14,14 @@ export const createContactFormValidator = (contact: ContactTypes.Contact) => {
       type: new UntypedFormControl(contact.type, Validators.required),
     }),
     contact: new UntypedFormGroup({
-      email: new UntypedFormControl(contact.email, CustomValidators.validateEmail),
-      phone: new UntypedFormControl(contact.phoneNumber, CustomValidators.phoneNumber),
+      email: new UntypedFormControl(
+        contact.email,
+        CustomValidators.validateEmail as ValidatorFn,
+      ),
+      phone: new UntypedFormControl(
+        contact.phoneNumber,
+        CustomValidators.phoneNumber as ValidatorFn,
+      ),
     }),
     address: new UntypedFormGroup({
       country: new UntypedFormControl(contact.country),

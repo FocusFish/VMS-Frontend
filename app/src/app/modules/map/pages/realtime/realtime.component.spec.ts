@@ -45,6 +45,8 @@ import {
   MAT_DIALOG_DATA,
   MatDialogRef,
 } from "@angular/material/dialog";
+import { effect } from "@angular/core";
+import BaseEvent from "ol/events/Event";
 
 /* tslint:disable:no-string-literal */
 describe("RealtimeComponent", () => {
@@ -222,7 +224,7 @@ describe("RealtimeComponent", () => {
           assetTracks: undefined,
           currentPosition: AssetMovementWithAssetStub.assetMovement,
           currentlyShowing: true,
-        } as AssetTypes.AssetData,
+        } as unknown as AssetTypes.AssetData,
       ]);
     });
 
@@ -236,7 +238,7 @@ describe("RealtimeComponent", () => {
 
       let assetTracks;
       const assetTracksSubscription = component["assetTracks$"].subscribe(
-        (newAssetTracks) => (assetTracks = newAssetTracks)
+        (newAssetTracks) => (assetTracks = newAssetTracks),
       );
       expect(assetTracks).toEqual([]);
       currentState = {
@@ -261,7 +263,7 @@ describe("RealtimeComponent", () => {
 
       let forecasts;
       const forecastsSubscription = component["forecasts$"].subscribe(
-        (newForecasts) => (forecasts = newForecasts)
+        (newForecasts) => (forecasts = newForecasts),
       );
       expect(forecasts).toEqual({});
       currentState = {
@@ -288,7 +290,9 @@ describe("RealtimeComponent", () => {
     const mapDispatchToPropsSetup = () => {
       const { component } = setup();
       const store = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(store, "dispatch");
+      const dispatchSpy = vi
+        .spyOn(store, "dispatch")
+        .mockReturnValue(effect(() => {}));
       component.mapDispatchToProps();
       return { component, dispatchSpy };
     };
@@ -302,15 +306,15 @@ describe("RealtimeComponent", () => {
 
       expect(dispatchSpy).toHaveBeenCalledTimes(3);
       expect(dispatchSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({ type: "[Map] Set active right panel" })
+        expect.objectContaining({ type: "[Map] Set active right panel" }),
       );
       expect(dispatchSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({ type: "[Asset] Select asset" })
+        expect.objectContaining({ type: "[Asset] Select asset" }),
       );
       expect(dispatchSpy).toHaveBeenCalledWith(
-        jasmine.objectContaining({
+        expect.objectContaining({
           type: "[Asset] Get last positions for selected asset",
-        })
+        }),
       );
     });
   });
@@ -345,9 +349,7 @@ describe("RealtimeComponent", () => {
 
       component.map.getView().setZoom(2);
       expect(component["mapZoom"]).toEqual(6);
-      component.map.dispatchEvent({
-        type: "moveend",
-      });
+      component.map.dispatchEvent("moveend");
       expect(component["mapZoom"]).toEqual(2);
     });
 
@@ -358,19 +360,11 @@ describe("RealtimeComponent", () => {
       component.registerOnSelectFunction("test", (event) => {
         run += 1;
       });
-      component["selection"].dispatchEvent({
-        type: "select",
-        selected: [],
-        deselected: [],
-      });
 
+      component["selection"].dispatchEvent("select");
       expect(run).toEqual(1);
       component["unregisterOnSelectFunction"]("test");
-      component["selection"].dispatchEvent({
-        type: "select",
-        selected: [],
-        deselected: [],
-      });
+      component["selection"].dispatchEvent("select");
       expect(run).toEqual(1);
     });
 
@@ -382,11 +376,11 @@ describe("RealtimeComponent", () => {
         run += 1;
       });
 
-      component["map"].dispatchEvent({ type: "click" });
+      component["map"].dispatchEvent("click");
       expect(run).toEqual(1);
 
       component["unregisterOnClickFunction"]("test");
-      component["map"].dispatchEvent({ type: "click" });
+      component["map"].dispatchEvent("click");
       expect(run).toEqual(1);
     });
   });

@@ -10,6 +10,7 @@ import { convertDDToDDM } from "@app/helpers/wgs84-formatter";
 
 // @ts-ignore
 import moment from "moment-timezone";
+import { OceanRegionTranslationKeys } from "@data/asset/asset.types";
 
 @Component({
   selector: "map-asset-panel",
@@ -102,8 +103,9 @@ export class AssetPanelComponent {
   }
 
   translateOceanRegion(sourceSatelliteId: string) {
+    const sourceSatteliteKey = sourceSatelliteId as OceanRegionTranslationKeys;
     return (
-      AssetTypes.OceanRegionTranslation[sourceSatelliteId] || sourceSatelliteId
+      AssetTypes.OceanRegionTranslation[sourceSatteliteKey] || sourceSatelliteId
     );
   }
 

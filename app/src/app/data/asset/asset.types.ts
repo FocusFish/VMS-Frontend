@@ -10,6 +10,8 @@ export const OceanRegionTranslation = {
   IOR: "Indian (3)",
 };
 
+export type OceanRegionTranslationKeys = "AORE" | "AORW" | "POR" | "IOR";
+
 export const MovementStatusTranslation = {
   10: "Manual Position",
   11: "Time of Position",
@@ -32,6 +34,9 @@ export const MovementStatusTranslation = {
   90: "Below Speed Limit",
   91: "GPS Blocked",
 };
+
+export type MovementStatusTranslationKeys =
+  keyof typeof MovementStatusTranslation;
 
 export type Movement = Readonly<{
   asset: string;
@@ -312,11 +317,11 @@ export type State = Readonly<{
   selectedAssetsLastPositions: LastPositionsList;
   assetTrips: AssetTrips;
   assetTripGranularity: number;
-  assetTripTimestamp: number;
+  assetTripTimestamp?: number;
   assets: Readonly<{ readonly [assetId: string]: Asset }>;
   assetLists: Readonly<{ readonly [identifier: string]: AssetList }>;
-  currentAssetList: string;
-  lastUserAssetSearch: string;
+  currentAssetList: string | null;
+  lastUserAssetSearch: string | null;
   assetMovements: Readonly<{ readonly [assetId: string]: AssetMovement }>;
   assetTracks: Readonly<{ readonly [assetId: string]: AssetTrack }>;
   lastFullPositions: Readonly<{

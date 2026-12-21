@@ -1,44 +1,47 @@
-import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { environment } from '../../../environments/environment';
-import { EventSourcePolyfill } from 'event-source-polyfill';
-import { Observable } from 'rxjs';
-import { toUTF8Array } from '@app/helpers/helpers';
-import { AuthTypes } from '@data/auth';
+import { Injectable } from "@angular/core";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { environment } from "../../../environments/environment";
+import { EventSourcePolyfill } from "event-source-polyfill";
+import { Observable } from "rxjs";
+import { toUTF8Array } from "@app/helpers/helpers";
+import { AuthTypes } from "@data/auth";
 
-import { getDefaultHttpOptions } from '@app/helpers/api-request';
+import { getDefaultHttpOptions } from "@app/helpers/api-request";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class UserSettingsService {
-
   constructor(private readonly http: HttpClient) {}
 
   getUserContext(authToken: string) {
     return this.http.get(
-      environment.baseApiUrl + 'usm-administration/rest/userContexts',
-      getDefaultHttpOptions(authToken)
+      environment.baseApiUrl + "usm-administration/rest/userContexts",
+      getDefaultHttpOptions(authToken),
     );
   }
 
-  saveMapSettings(user: AuthTypes.User, preferences) {
-    return this.saveSetting(user, 'VMSMapSettings', preferences);
+  saveMapSettings(user: AuthTypes.User, preferences: any) {
+    return this.saveSetting(user, "VMSMapSettings", preferences);
   }
 
-  saveMapLocations(user: AuthTypes.User, preferences) {
-    return this.saveSetting(user, 'VMSMapLocations', preferences);
+  saveMapLocations(user: AuthTypes.User, preferences: any) {
+    return this.saveSetting(user, "VMSMapLocations", preferences);
   }
 
-  saveUserPreferences(user: AuthTypes.User, preferences) {
-    return this.saveSetting(user, 'VMSFrontend', preferences);
+  saveUserPreferences(user: AuthTypes.User, preferences: any) {
+    return this.saveSetting(user, "VMSFrontend", preferences);
   }
 
-  saveMapFilters(user: AuthTypes.User, filters) {
-    return this.saveSetting(user, 'VMSMapFilters', filters);
+  saveMapFilters(user: AuthTypes.User, filters: any) {
+    return this.saveSetting(user, "VMSMapFilters", filters);
   }
 
-  private saveSetting(user: AuthTypes.User, applicationName, value) {
+  private saveSetting(
+    user: AuthTypes.User,
+    applicationName: string,
+    value: any,
+  ) {
     const valueAsString = JSON.stringify(value);
     const arrayBuffer = toUTF8Array(valueAsString);
 
@@ -49,10 +52,10 @@ export class UserSettingsService {
         applicationName,
         roleName: user.role.name,
         scopeName: user.scope.name,
-        optionName: 'settings',
-        optionValue: arrayBuffer // To byte array for some reason...
+        optionName: "settings",
+        optionValue: arrayBuffer, // To byte array for some reason...
       },
-      getDefaultHttpOptions(user.jwtToken.raw)
+      getDefaultHttpOptions(user.jwtToken.raw),
     );
   }
 }

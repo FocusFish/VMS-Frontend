@@ -1,15 +1,14 @@
-import { Component, Input, OnChanges } from '@angular/core';
+import { Component, Input, OnChanges } from "@angular/core";
 
-import { formatUnixtime } from '@app/helpers/datetime-formatter';
+import { formatUnixtime } from "@app/helpers/datetime-formatter";
 
-import { IncidentTypes } from '@data/incident';
-
+import { IncidentTypes } from "@data/incident";
 
 @Component({
-    selector: 'map-incident-log-entry-expiry-date',
-    templateUrl: './incident-log-entry-expiry-date.component.html',
-    styleUrls: ['./incident-log-entry-expiry-date.component.scss'],
-    standalone: false
+  selector: "map-incident-log-entry-expiry-date",
+  templateUrl: "./incident-log-entry-expiry-date.component.html",
+  styleUrls: ["./incident-log-entry-expiry-date.component.scss"],
+  standalone: false,
 })
 export class IncidentLogEntryExpiryDateComponent implements OnChanges {
   @Input() logEntry: IncidentTypes.IncidentLogEntry;
@@ -18,6 +17,8 @@ export class IncidentLogEntryExpiryDateComponent implements OnChanges {
   public formattedExpiryDate: string;
 
   ngOnChanges() {
-    this.formattedExpiryDate = formatUnixtime(this.logEntry.data.expiry);
+    if (this.logEntry.data?.expiry) {
+      this.formattedExpiryDate = formatUnixtime(this.logEntry.data.expiry);
+    }
   }
 }

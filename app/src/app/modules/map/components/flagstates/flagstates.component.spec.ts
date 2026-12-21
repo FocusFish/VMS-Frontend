@@ -3,6 +3,9 @@ import { fromLonLat } from "ol/proj";
 
 import { FlagstatesComponent } from "./flagstates.component";
 import AssetMovementWithEssentialsStub from "@data/asset/stubs/assetMovementWithEssentials.stub";
+import Map from "ol/Map";
+import Feature from "ol/Feature";
+import { Point } from "ol/geom";
 
 /* tslint:disable:no-string-literal */
 describe("FlagstatesComponent", () => {
@@ -16,7 +19,7 @@ describe("FlagstatesComponent", () => {
     const fixture = TestBed.createComponent(FlagstatesComponent);
     const component = fixture.componentInstance;
     component.assets = [];
-    component.map = { removeLayer: (layer) => {} };
+    component.map = vi.mockObject(new Map());
     component.selectAsset = () => {};
     component.registerOnSelectFunction = () => {};
     component.unregisterOnSelectFunction = () => {};
@@ -32,15 +35,15 @@ describe("FlagstatesComponent", () => {
     const { component } = setup();
 
     const feature = component.createFeatureFromAsset(
-      AssetMovementWithEssentialsStub
-    );
-    expect(feature.getGeometry().getCoordinates()).toEqual(
+      AssetMovementWithEssentialsStub,
+    ) as Feature<Point>;
+    expect(feature.getGeometry()?.getCoordinates()).toEqual(
       fromLonLat([
         AssetMovementWithEssentialsStub.assetMovement.movement.location
           .longitude,
         AssetMovementWithEssentialsStub.assetMovement.movement.location
           .latitude,
-      ])
+      ]),
     );
 
     const movement = {
@@ -55,11 +58,11 @@ describe("FlagstatesComponent", () => {
     };
 
     component.updateFeatureFromAsset(feature, movement);
-    expect(feature.getGeometry().getCoordinates()).toEqual(
+    expect(feature.getGeometry()?.getCoordinates()).toEqual(
       fromLonLat([
         movement.movement.location.longitude,
         movement.movement.location.latitude,
-      ])
+      ]),
     );
   });
 });

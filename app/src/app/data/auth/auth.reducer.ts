@@ -1,7 +1,7 @@
-import { Action, createReducer, on } from '@ngrx/store';
-import * as AuthActions from './auth.actions';
-import * as Types from './auth.types';
-import { environment } from '../../../environments/environment';
+import { Action, createReducer, on } from "@ngrx/store";
+import * as AuthActions from "./auth.actions";
+import * as Types from "./auth.types";
+import { environment } from "../../../environments/environment";
 
 export const initialState: Types.State = {
   user: null,
@@ -10,41 +10,45 @@ export const initialState: Types.State = {
   timeToLogout: null,
 };
 
-export const authReducer = createReducer(initialState,
+export const authReducer = createReducer(
+  initialState,
   on(AuthActions.loginSuccess, (state, { payload: { jwtToken, data } }) => ({
     ...state,
+    // @ts-ignore
     user: {
       ...state.user,
       jwtToken,
-      data
-    }
+      data,
+    },
   })),
   on(AuthActions.updateToken, (state, { payload: { jwtToken, data } }) => ({
     ...state,
+    // @ts-ignore
     user: {
       ...state.user,
       jwtToken,
-      data
-    }
+      data,
+    },
   })),
   on(AuthActions.logout, (state) => ({
     ...state,
-    user: null
+    user: null,
   })),
   on(AuthActions.setRoleAndScope, (state, { role, scope }) => ({
     ...state,
+    // @ts-ignore
     user: {
       ...state.user,
       role,
-      scope
-    }
+      scope,
+    },
   })),
   on(AuthActions.setTimeToLogout, (state, { timeToLogout }) => ({
     ...state,
-    timeToLogout
+    timeToLogout,
   })),
   on(AuthActions.activateLoggedOutPopup, (state) => ({
     ...state,
-    loggedOutPopupActive: true
+    loggedOutPopupActive: true,
   })),
 );

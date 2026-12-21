@@ -10,10 +10,10 @@ import { errorMessage } from "@app/helpers/validators/error-messages";
 import moment from "moment-timezone";
 
 @Component({
-    selector: "map-incident-attempted-contact-dialog",
-    templateUrl: "./incident-attempted-contact-dialog.component.html",
-    styleUrls: ["./incident-attempted-contact-dialog.component.scss"],
-    standalone: false
+  selector: "map-incident-attempted-contact-dialog",
+  templateUrl: "./incident-attempted-contact-dialog.component.html",
+  styleUrls: ["./incident-attempted-contact-dialog.component.scss"],
+  standalone: false,
 })
 export class IncidentAttemptedContactDialogComponent {
   public formValidator: UntypedFormGroup;
@@ -22,7 +22,7 @@ export class IncidentAttemptedContactDialogComponent {
     @Inject(MAT_DIALOG_DATA)
     public data: {
       incident: IncidentTypes.Incident;
-    }
+    },
   ) {
     this.formValidator = createAttemptedContactFormValidator();
   }
@@ -32,8 +32,8 @@ export class IncidentAttemptedContactDialogComponent {
   }
 
   getErrors(path: string[]) {
-    const errors = this.formValidator.get(path).errors;
-    return errors === null ? [] : Object.keys(errors);
+    const errors = this.formValidator.get(path)?.errors;
+    return !errors ? [] : Object.keys(errors);
   }
 
   errorMessage(error: string) {
